@@ -154,7 +154,7 @@
    renders whole on first paint at every viewport height. */
 #hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
-  <link rel="stylesheet" href="./identity-d3.css" />
+  <link rel="stylesheet" href="./identity-d4.css" />
   <script>
   /* Accent on the hero tagline's closing phrase. Wraps the last three words in
      a span so the CSS can colour them ice cyan. Retries while React mounts and
@@ -178,6 +178,31 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', accent);
     else accent();
     window.addEventListener('load', accent);
+  })();
+  </script>
+  <script>
+  /* Keeps the hero heading clear of the terminal panel below 1024px. The panel
+     is absolutely positioned and its height depends on how its lines wrap at
+     the current width and text size, so the clearance is measured, not assumed:
+     the heading is nudged down by exactly the shortfall, and by nothing when
+     there is already room. Runs on mount, on resize, and once fonts settle. */
+  (function () {
+    function fit() {
+      var hero = document.getElementById('hero');
+      if (!hero) return;
+      var panel = hero.querySelector('.vf-panel-block');
+      var head = hero.querySelector('.hero-heading');
+      if (!panel || !head) return;
+      head.style.transform = 'none';
+      if (window.innerWidth >= 1024) return;
+      var need = Math.round(panel.getBoundingClientRect().bottom + 14 - head.getBoundingClientRect().top);
+      head.style.transform = need > 0 ? 'translateY(' + need + 'px)' : '';
+    }
+    var tries = 0;
+    (function tick() { fit(); if (++tries < 40) setTimeout(tick, 150); })();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   })();
   </script>
 
