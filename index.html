@@ -11,6 +11,139 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <script type="module" crossorigin src="./index-aee4249e.js"></script>
     <link rel="stylesheet" crossorigin href="./index-9bca773f.css">
+  <style>
+/* ---- 1. Heading: right-aligned, 15.5vw ----------------------------------
+   Targets: #hero .hero-heading            = the <h1 class="hero-heading ...">
+            #hero .hero-heading-row        = its container, the div that carries
+                                             "absolute inset-x-0 z-0 ... lg:top-0 lg:flex lg:h-[64%] lg:items-center"
+   Replaces: lg:text-[19.5vw] (font-size) and lg:items-center (vertical centring).
+   The container becomes a right-aligned flex row, the h1 shrinks to the width of
+   the word, so the word ends exactly on the 1425 content edge at 1440.          */
+@media (min-width:1024px){
+  #hero .hero-heading{ font-size:15.5vw; text-align:right; }
+  #hero .hero-heading-row{ justify-content:flex-end; align-items:flex-start; padding-top:52px; padding-right:15px; }
+}
+
+/* ---- 2. Photo: flush left ----------------------------------------------
+   Targets: #hero .hero-photo-row          = the div that carries
+                                             "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center"
+   Replaces: justify-center. The img keeps its own classes (lg:h-[82vh] w-auto),
+   so the photo box stays 65.6vh wide (= 82vh x 800/1000 = 590px at 900 tall).   */
+@media (min-width:1024px){
+  #hero .hero-photo-row{ justify-content:flex-start; padding-left:0; padding-right:0; }
+  #hero .hero-pill-row{ flex-direction:row; align-items:center; gap:12px; }
+}
+
+/* ---- 3. Panel block: owns the gap ---------------------------------------
+   The block is a child of the section (position:relative), not of the flex-1
+   area, so both edges can be pinned to the two things that must not move:
+     left  = photo's real right edge (65.6vh = 82vh x 800/1000) + 26px gap
+     top   = 123px + 15.5vw = nav (60) + heading padding (52) + 11px, so the
+             panel always starts 11px under the bottom of the name whatever the
+             viewport width does to the type size
+     bottom= 118px = button height (56) + section padding-bottom (40) + 22px,
+             i.e. it always stops 22px above the CONTACT ME button             */
+@media (min-width:1024px){
+  #hero .vf-panel-block{
+    position:absolute; left:calc(65.6vh + 26px); right:15px;
+    top:calc(123px + 15.5vw); bottom:118px;
+    z-index:15; display:flex; flex-direction:column; pointer-events:none;
+  }
+}
+/* below 1024 the hero stacks: panel sits above the name */
+@media (max-width:1023px){
+  #hero .vf-panel-block{
+    position:absolute; left:24px; right:24px; top:56px; height:144px;
+    z-index:15; display:flex; flex-direction:column; pointer-events:none;
+  }
+}
+
+/* ---- 4. Caption line --------------------------------------------------- */
+.vf-caption{
+  flex:none; padding-right:14px; text-align:right; white-space:nowrap;
+  font:400 10.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  letter-spacing:.05em; color:#6f767f;
+}
+@media (max-width:1023px){ .vf-caption{ display:none; } }
+
+/* ---- 5. Terminal shell ------------------------------------------------- */
+.vf-term{
+  flex:1 1 auto; min-height:0; margin-top:12px;
+  background:#0e0f11; border:1px solid #22262c; border-radius:10px;
+  box-shadow:0 24px 48px rgba(0,0,0,.55);
+  overflow:hidden; display:flex; flex-direction:column;
+}
+.vf-term-bar{
+  flex:none; height:28px; display:flex; align-items:center; gap:6px;
+  padding:0 14px; border-bottom:1px solid #1b1e23; background:#111214;
+}
+.vf-dot{ display:block; width:7px; height:7px; border-radius:50%; background:#2c3037; }
+.vf-term-title{
+  margin-left:8px; letter-spacing:.08em; color:#4d545e;
+  font:400 10.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.vf-term-flag{
+  margin-left:auto; letter-spacing:.08em; color:#ff5d5d;
+  font:400 10.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.vf-term-body{
+  flex:1 1 auto; min-height:0; padding:14px 16px; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:space-between;
+  font:400 12px/20px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#8b929c;
+}
+
+/* ---- 4b. Short desktop viewports (laptops at 800-768 tall): the panel is
+   pinned between the name and the buttons, so the type steps down to keep all
+   four groups visible instead of clipping the last line. ---- */
+@media (min-width:1024px) and (max-height:880px){
+  .vf-term-body{ font-size:11px; line-height:17px; }
+}
+@media (min-width:1024px) and (max-height:780px){
+  .vf-term-body{ font-size:10px; line-height:15px; }
+}
+
+/* ---- 5b. Each output line keeps its own spacing; the body does not, so the
+   whitespace between tags in the markup above/below stays invisible. ---- */
+.vf-row{ white-space:pre; }
+
+/* ---- 5c. Desktop and phone carry different content; each hides at the other
+   breakpoint. Both fill the body so the group rhythm survives. ---- */
+.vf-desk,.vf-mob{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+@media (max-width:1023px){ .vf-desk{ display:none; } }
+
+@media (min-width:1024px){ .vf-mob{ display:none; } }
+
+/* ---- 6. Row colours (identical to the approved render) ----------------- */
+.vf-cmd{ color:#d7e2ea; }
+.vf-strong{ color:#c2ccd6; font-weight:500; }
+.vf-dim{ color:#6f767f; }
+.vf-crit{ color:#ff5d5d; font-weight:500; }
+.vf-high{ color:#ffa14a; font-weight:500; }
+.vf-med{ color:#ffd166; font-weight:500; }
+
+/* ---- 7. Blinking cursor ------------------------------------------------ */
+.vf-prompt{ display:flex; align-items:center; }
+.vf-cursor{
+  display:inline-block; width:8px; height:14px; margin-left:1px; background:#d7e2ea;
+  animation:vfblink 1.06s steps(1) infinite;
+}
+@keyframes vfblink{ 0%,49%{ opacity:1 } 50%,100%{ opacity:0 } }
+@media (prefers-reduced-motion:reduce){ .vf-cursor{ animation:none; opacity:1; } }
+
+/* ---- 8. Phone sizing --------------------------------------------------- */
+@media (max-width:1023px){
+  .vf-term-bar{ height:22px; padding:0 10px; }
+  .vf-term-title,.vf-term-flag{ font-size:9px; white-space:nowrap; }
+  .vf-term-flag{ display:none; }
+  .vf-term{ margin-top:0; }
+  .vf-term-body{ padding:8px 10px 10px; font-size:9px; line-height:14px; }
+  .vf-cursor{ width:6px; height:11px; }
+}
+</style>
   </head>
   <body>
     <div id="root"></div>
