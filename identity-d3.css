@@ -477,6 +477,13 @@ a[style*="215,226,234,0.55"]:hover {
   }
   /* the label is out of the flow now, so the buttons take the right edge */
   #hero .relative.z-20.mt-auto > div:last-child { margin-left: auto; }
+  /* short phones: the heading's top edge rides on the hero's height, and below
+     ~800px tall it slides up under the absolutely positioned terminal panel.
+     Nudge it back down by exactly the shortfall (0 whenever there is room), so
+     the heading always clears the panel's bottom edge at 200px. */
+  #hero .hero-heading {
+    transform: translateY(max(0px, calc(362px - 43.75vh)));
+  }
 }
 
 /* the buttons keep the right edge now that the label has left the flow */
