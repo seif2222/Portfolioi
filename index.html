@@ -154,8 +154,50 @@
    renders whole on first paint at every viewport height. */
 #hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
+  <link rel="stylesheet" href="./identity-d1.css" />
   </head>
   <body>
     <div id="root"></div>
+  <script>
+  /* Teal active indicator for the nav: marks the link of the section that
+     owns the middle of the viewport. Pure add-on — it never touches the
+     React tree, the reveal animations or the pointer magnet. */
+  (function () {
+    var links = [], ids = [], ticking = false;
+    function paint() {
+      ticking = false;
+      var mid = window.innerHeight * 0.45, best = null;
+      var atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (!el) continue;
+        var r = el.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) best = ids[i];
+      }
+      if (atBottom) best = ids[ids.length - 1];
+      for (var j = 0; j < links.length; j++) {
+        links[j].classList.toggle('is-active', best !== null && links[j].getAttribute('href') === '#' + best);
+      }
+    }
+    function queue() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
+    function init() {
+      try {
+        var nav = document.querySelector('#hero nav');
+        if (!nav) { return setTimeout(init, 150); }
+        var anchors = nav.querySelectorAll('a[href^="#"]');
+        if (!anchors.length) { return setTimeout(init, 150); }
+        for (var i = 0; i < anchors.length; i++) {
+          var id = anchors[i].getAttribute('href').slice(1);
+          if (document.getElementById(id)) { links.push(anchors[i]); ids.push(id); }
+        }
+        if (!ids.length) { return; }
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue, { passive: true });
+        paint();
+      } catch (e) { /* never let the indicator break the page */ }
+    }
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+  })();
+  </script>
   </body>
 </html>
