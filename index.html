@@ -154,7 +154,7 @@
    renders whole on first paint at every viewport height. */
 #hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
-  <link rel="stylesheet" href="./identity-d5.css" />
+  <link rel="stylesheet" href="./identity-d6.css" />
   <script>
   /* Accent on the hero tagline's closing phrase. Wraps the last three words in
      a span so the CSS can colour them ice cyan. Retries while React mounts and
@@ -268,7 +268,7 @@
         return;
       }
       var vh = window.innerHeight, r = p.getBoundingClientRect();
-      var startY = vh * 0.85, endY = vh * 0.45;
+      var startY = vh * 0.95, endY = vh * 0.15;
       var prog = (startY - r.top) / (r.height + startY - endY);
       prog = prog < 0 ? 0 : prog > 1 ? 1 : prog;
       var idx = prog * words.length;
