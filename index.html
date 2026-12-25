@@ -154,7 +154,7 @@
    renders whole on first paint at every viewport height. */
 #hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
-  <link rel="stylesheet" href="./identity-d4.css" />
+  <link rel="stylesheet" href="./identity-d5.css" />
   <script>
   /* Accent on the hero tagline's closing phrase. Wraps the last three words in
      a span so the CSS can colour them ice cyan. Retries while React mounts and
@@ -205,6 +205,104 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   })();
   </script>
+  <script>
+  /* About paragraph: word-by-word reveal driven by scroll position.
+     The paragraph's text is split into one span per word once, keeping every
+     whitespace character exactly where it was, and then only colours are
+     written. Progress is a pure function of the paragraph's position in the
+     viewport, so the same scroll position always paints the same colours, in
+     both directions, with no timers, no entrance playback and no reset on a
+     direction change. Fully lit under prefers-reduced-motion. */
+  (function () {
+    var DIM = [70, 81, 89], LIT = [229, 234, 237];
+    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var p = null, words = [], cache = [];
+
+    function findP() {
+      var a = document.getElementById('about');
+      if (!a) return null;
+      var ps = [].slice.call(a.querySelectorAll('p'));
+      for (var i = 0; i < ps.length; i++) if (ps[i].textContent.length > 150) return ps[i];
+      return null;
+    }
+
+    function split() {
+      if (!p || !p.isConnected) { p = findP(); words = []; cache = []; }
+      if (!p) return false;
+      if (p.classList.contains('pf-read') && p.querySelector('.pf-word')) {
+        words = [].slice.call(p.querySelectorAll('.pf-word'));
+        return words.length > 0;
+      }
+      var nodes = [], w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) nodes.push(n);
+      var made = [];
+      for (var k = 0; k < nodes.length; k++) {
+        var node = nodes[k], t = node.nodeValue || '';
+        var frag = document.createDocumentFragment(), re = /\S+/g, m, at = 0;
+        while ((m = re.exec(t))) {
+          if (m.index > at) frag.appendChild(document.createTextNode(t.slice(at, m.index)));
+          var s = document.createElement('span');
+          s.className = 'pf-word';
+          s.textContent = m[0];
+          frag.appendChild(s);
+          made.push(s);
+          at = m.index + m[0].length;
+        }
+        if (at < t.length) frag.appendChild(document.createTextNode(t.slice(at)));
+        if (node.parentNode) node.parentNode.replaceChild(frag, node);
+      }
+      words = made;
+      cache = [];
+      p.classList.add('pf-read');
+      return words.length > 0;
+    }
+
+    function paint() {
+      if (!words.length || !words[0].isConnected) { if (!split()) return; }
+      var i, c;
+      if (mq.matches) {
+        c = 'rgb(' + LIT.join(',') + ')';
+        for (i = 0; i < words.length; i++) {
+          if (cache[i] !== c) { words[i].style.color = c; cache[i] = c; }
+        }
+        return;
+      }
+      var vh = window.innerHeight, r = p.getBoundingClientRect();
+      var startY = vh * 0.85, endY = vh * 0.45;
+      var prog = (startY - r.top) / (r.height + startY - endY);
+      prog = prog < 0 ? 0 : prog > 1 ? 1 : prog;
+      var idx = prog * words.length;
+      for (i = 0; i < words.length; i++) {
+        var lit = idx - i;
+        lit = lit < 0 ? 0 : lit > 1 ? 1 : lit;
+        c = 'rgb(' + Math.round(DIM[0] + (LIT[0] - DIM[0]) * lit) + ',' +
+                     Math.round(DIM[1] + (LIT[1] - DIM[1]) * lit) + ',' +
+                     Math.round(DIM[2] + (LIT[2] - DIM[2]) * lit) + ')';
+        if (cache[i] !== c) { words[i].style.color = c; cache[i] = c; }
+      }
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; paint(); });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('orientationchange', onScroll);
+    if (mq.addEventListener) mq.addEventListener('change', onScroll);
+
+    var tries = 0;
+    (function boot() {
+      if (!split()) { if (++tries < 40) setTimeout(boot, 150); return; }
+      paint();
+    })();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { split(); paint(); });
+  })();
+  </script>
+
 
   </head>
   <body>
