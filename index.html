@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kanit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./index-9d2b71c4.js"></script>
+    <script type="module" crossorigin src="./index-cfe116af.js"></script>
     <link rel="stylesheet" href="./index-c1a482a5.css">
   <style>
 /* ---- 1. Heading: right-aligned, 15.5vw ----------------------------------
@@ -154,7 +154,33 @@
    renders whole on first paint at every viewport height. */
 #hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
-  <link rel="stylesheet" href="./identity-d2.css" />
+  <link rel="stylesheet" href="./identity-d3.css" />
+  <script>
+  /* Accent on the hero tagline's closing phrase. Wraps the last three words in
+     a span so the CSS can colour them ice cyan. Retries while React mounts and
+     does nothing if the node is missing or already wrapped. */
+  (function () {
+    var TRIES = 0;
+    function accent() {
+      var p = document.querySelector('#hero .relative.z-20.mt-auto > div:first-child p');
+      if (!p) { if (++TRIES < 40) setTimeout(accent, 150); return; }
+      if (p.querySelector('.vf-accent')) return;
+      var words = p.textContent.trim().split(/\s+/);
+      if (words.length < 4) return;
+      var tail = words.slice(-3).join(' ');
+      var head = words.slice(0, -3).join(' ') + ' ';
+      var span = document.createElement('span');
+      span.className = 'vf-accent';
+      span.textContent = tail;
+      p.textContent = head;
+      p.appendChild(span);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', accent);
+    else accent();
+    window.addEventListener('load', accent);
+  })();
+  </script>
+
   </head>
   <body>
     <div id="root"></div>
