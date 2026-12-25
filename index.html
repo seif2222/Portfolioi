@@ -143,6 +143,16 @@
   .vf-term-body{ padding:8px 10px 10px; font-size:9px; line-height:14px; }
   .vf-cursor{ width:6px; height:11px; }
 }
+
+/* ---- 9. The photo is never cropped --------------------------------------
+   The hero's flex-1 wrapper carries overflow-hidden and the 82vh photo is
+   bottom-anchored inside it. On viewports under ~840px tall the wrapper is
+   shorter than the photo, so its top 50-90px was cut off: the crown of the
+   head was missing until a mouse move slid the photo down under the magnet.
+   Clip this wrapper horizontally only. The glow still gets its horizontal
+   crop from here and from the section's own overflow-x:clip, and the photo
+   renders whole on first paint at every viewport height. */
+#hero > .relative.flex-1.overflow-hidden{ overflow-x:clip; overflow-y:visible; }
 </style>
   </head>
   <body>
