@@ -1,0 +1,2013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Saif Abozaid — Cybersecurity</title>
+<meta name="description" content="Saif Abozaid, cybersecurity student in Egypt. Dependency scanners, phishing detection, a vulnerability classifier, and the Linux labs behind them." />
+<link rel="icon" type="image/png" href="favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ink:#0d0d0d; --ink-2:#5f5f5f; --mute:#a6a6a6; --line:#e9e7e3; --line-2:#f1efeb;
+  --bg:#fff; --bg-2:#f7f6f3; --coral:#ff5a36; --green:#17a866;
+  --pad:clamp(18px,4.2vw,64px); --r:999px;
+  --display:'Archivo',system-ui,-apple-system,sans-serif;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--ink);color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--pad)}
+.eyebrow{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:500}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:1.02}
+h2{font-size:clamp(26px,3.9vw,52px)}
+h2 .grey{color:var(--mute)}
+p{margin:0}
+.sec{padding:clamp(64px,11vh,132px) 0}
+.sec--line{border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:14px;margin-bottom:clamp(34px,6vh,68px)}
+.sec-head h2{max-width:24ch}
+.sec-head .sub{font-size:14px;color:var(--ink-2);max-width:56ch;line-height:1.6}
+
+/* mode switch: two content sets on one page */
+[data-mode="portfolio"] .only-cyber{display:none !important}
+[data-mode="cyber"] .only-portfolio{display:none !important}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px var(--pad);background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);
+  transition:background .4s ease,color .4s ease,border-color .4s ease}
+.brand{display:flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.01em;color:var(--ink-2);flex:0 0 auto}
+.brand-mark{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;
+  font-family:var(--display);font-size:9px;font-weight:700;letter-spacing:.04em;transition:background .4s,color .4s}
+.pills{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);background:var(--bg-2);border-radius:var(--r)}
+.pills a{position:relative;padding:7px 13px;border-radius:var(--r);font-size:12px;color:var(--ink-2);transition:color .3s,background .3s}
+.pills a:hover{color:var(--ink)}
+.pills a.is-active{background:var(--ink);color:#fff}
+.nav-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.cv-pill{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 15px;border-radius:var(--r);
+  background:var(--ink);color:#fff;font-size:12px;transition:transform .3s var(--ease),background .4s}
+.cv-pill:hover{transform:translateY(-1px)}
+.cv-pill svg{width:11px;height:11px}
+.menu-btn{display:none;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--r);
+  background:var(--bg-2);border:1px solid var(--line);font-size:12px}
+.menu-btn i{display:block;width:12px;height:1.4px;background:currentColor;position:relative}
+.menu-btn i::before{content:"";position:absolute;left:0;right:0;top:-4px;height:1.4px;background:currentColor}
+
+/* switch */
+.switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);background:#fff;border-radius:var(--r)}
+.switch button{padding:6px 12px;border-radius:var(--r);font-size:11.5px;color:var(--ink-2);letter-spacing:.005em;
+  transition:color .3s,background .35s var(--ease)}
+.switch button:hover{color:var(--ink)}
+.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.switch--nav{background:var(--bg-2)}
+
+.sheet{position:fixed;inset:0;z-index:55;background:#fff;padding:84px var(--pad) 28px;display:flex;flex-direction:column;
+  gap:2px;transform:translateY(-101%);transition:transform .5s var(--ease);visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet a{font-family:var(--display);font-size:clamp(26px,8vw,40px);font-weight:800;letter-spacing:-.03em;padding:12px 0;
+  border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sheet a span{font-family:var(--sans);font-size:11px;color:var(--mute);font-weight:400;letter-spacing:.1em}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;padding-top:96px;overflow:hidden;display:flex;flex-direction:column}
+.hero-word .wi{display:inline-block;white-space:nowrap}
+.hero-word{position:absolute;left:0;right:0;top:12%;z-index:1;width:100%;text-align:center;white-space:nowrap;
+  font-family:var(--display);font-weight:900;font-size:15.6vw;line-height:.8;letter-spacing:-.05em;white-space:nowrap;
+  user-select:none;pointer-events:none;will-change:transform}
+.ltr{position:relative;display:inline-block;height:.8em;line-height:.8em;overflow:hidden;vertical-align:top;pointer-events:auto}
+.ltr .roll{display:block;transition:transform .75s var(--ease),color .35s ease;will-change:transform}
+.ltr .roll span{display:block;height:.8em;line-height:.8em}
+.ltr .roll span+span{position:absolute;left:0;top:102%}
+.ltr.alt .roll{transform:translateY(-.8em)}
+.ltr.lit .roll{color:var(--coral)}
+.hero-photo{position:absolute;left:50%;top:5%;z-index:2;transform:translateX(-50%);
+  width:min(37vw,452px,calc(70vh*0.75));pointer-events:none;will-change:transform}
+.hero-photo img{width:100%;height:auto;display:block;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 93.5%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,#000 0,#000 93.5%,rgba(0,0,0,0) 100%)}
+.hero-labels{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tag{position:absolute;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--r);
+  font-size:11px;letter-spacing:.005em;box-shadow:0 10px 26px rgba(0,0,0,.08);white-space:nowrap}
+.tag i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.65;flex:0 0 auto}
+.tag--dark{background:var(--ink);color:#fff}
+.tag--light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tag--light i{background:var(--green);opacity:1}
+.tag--1{left:22%;top:38%}
+.tag--2{right:15%;top:33%}
+.tag--3{right:20%;top:56%}
+.hero-stats{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:18px;text-align:right}
+.hstat b{display:block;font-family:var(--display);font-size:clamp(19px,1.9vw,26px);font-weight:800;letter-spacing:-.03em}
+.hstat span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.hero-copy{position:relative;z-index:4;margin:auto var(--pad) 0 0;padding-bottom:clamp(30px,6vh,58px);max-width:320px}
+.hero-line{font-family:var(--display);font-weight:700;font-size:clamp(17px,1.55vw,22px);line-height:1.18;letter-spacing:-.02em}
+.hero-line em{display:block;font-style:normal;color:var(--mute);font-weight:600}
+.status{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:11.5px;color:var(--ink-2)}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(23,168,102,.13);flex:0 0 auto}
+.hero-btns{display:flex;gap:8px;margin-top:20px;align-items:center}
+.hero-chips{display:none;flex-wrap:wrap;gap:7px;margin-bottom:15px}
+.hero-chips .tag{position:static}
+.pill{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r);font-size:12.5px;
+  font-weight:500;border:1px solid transparent;transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s}
+.pill svg{width:13px;height:13px;flex:0 0 auto}
+.pill--light{background:var(--bg-2);border-color:var(--line);color:var(--ink)}
+.pill--light:hover{background:#efede8}
+.pill--dark{background:var(--ink);color:#fff}
+.pill--dark:hover{transform:translateY(-2px)}
+.scroll-hint{position:absolute;left:50%;bottom:18px;z-index:4;transform:translateX(-50%);font-size:9.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:6px}
+.scroll-hint b{display:block;width:1px;height:26px;background:linear-gradient(var(--mute),transparent)}
+
+/* ---------- motion primitives ---------- */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal[data-d="1"]{transition-delay:.06s}.reveal[data-d="2"]{transition-delay:.12s}
+.reveal[data-d="3"]{transition-delay:.18s}.reveal[data-d="4"]{transition-delay:.24s}
+.reveal[data-d="5"]{transition-delay:.3s}.reveal[data-d="6"]{transition-delay:.36s}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,6vw,90px);align-items:start}
+.about-grid h2{font-size:clamp(26px,3.6vw,46px)}
+.about-copy{font-size:15.5px;line-height:1.62;color:var(--ink-2);max-width:52ch}
+.about-copy strong{color:var(--ink);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.fact{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:var(--r);
+  font-size:11px;color:var(--ink-2);background:#fff}
+.fact i{width:5px;height:5px;border-radius:50%;background:var(--coral)}
+
+/* ---------- selected work ---------- */
+.work-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.work-card{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;position:relative;
+  box-shadow:0 1px 0 rgba(0,0,0,.02),0 18px 50px rgba(0,0,0,.04);
+  transform-style:preserve-3d;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.work-card.tilting{transition:transform .12s linear,box-shadow .4s ease}
+.work-card:hover{box-shadow:0 26px 64px rgba(0,0,0,.1)}
+.work-card--wide{grid-column:1 / -1}
+.work-card--wide .work-shot{aspect-ratio:2120/827}
+.work-shot{position:relative;aspect-ratio:16/10;background:var(--bg-2);overflow:hidden}
+.work-shot img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform 1s var(--ease)}
+.work-card:hover .work-shot img{transform:scale(1.03)}
+.work-shot--type{display:grid;place-items:center;background:#0e0f12;padding:24px}
+.work-shot--type pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(11px,1.1vw,13px);
+  line-height:1.9;color:#cfd3da;white-space:pre-wrap}
+.work-shot--type .k{color:#7dd3a0}.work-shot--type .c{color:#6b7280}.work-shot--type .y{color:#e6c76a}
+.badge{position:absolute;right:14px;top:14px;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:var(--r);
+  background:rgba(255,255,255,.95);font-size:11px;font-weight:500;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.badge i{width:5px;height:5px;border-radius:50%;background:var(--coral);flex:0 0 auto}
+.work-body{padding:22px 22px 18px;display:flex;flex-direction:column;gap:8px}
+.work-body h3{font-size:clamp(19px,2vw,25px)}
+.work-out{font-size:13.5px;color:var(--ink-2);line-height:1.58;max-width:52ch}
+.work-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line-2)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;padding:4px 8px;border-radius:var(--r);
+  border:1px solid var(--line);color:var(--ink-2)}
+.arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto;
+  transition:background .3s,color .3s,transform .45s var(--ease)}
+.arrow svg{width:12px;height:12px}
+.work-card:hover .arrow{background:var(--ink);color:#fff;transform:rotate(-45deg)}
+
+/* ---------- proof band ---------- */
+.proof{position:relative;overflow:hidden;border-top:1px solid var(--line)}
+.proof-map{position:absolute;left:0;right:0;top:26%;bottom:0;z-index:0;pointer-events:none;opacity:.55;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.proof-map svg{width:100%;height:100%;display:block;opacity:1}
+.proof-inner{position:relative;z-index:1}
+.proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 18px;
+  box-shadow:0 20px 46px rgba(0,0,0,.07);opacity:0;transform:translateY(18px) scale(.97);
+  transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.proof.in .pcard{opacity:1;transform:none}
+.proof.in .pcard:nth-child(2){transition-delay:.1s}
+.proof.in .pcard:nth-child(3){transition-delay:.2s}
+.proof.in .pcard:nth-child(4){transition-delay:.3s}
+.pcard .k{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px}
+.pcard .k i{width:5px;height:5px;border-radius:50%;background:var(--coral)}
+.pcard b{display:block;font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.02em;margin:10px 0 6px}
+.pcard p{font-size:11.8px;line-height:1.55;color:var(--ink-2)}
+.matrix{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:clamp(26px,4vh,42px)}
+.matrix div{padding:16px 18px 0 0;border-right:1px solid var(--line);margin-right:18px}
+.matrix div:last-child{border-right:0;margin-right:0}
+.matrix b{display:block;font-size:11.5px;font-weight:600;margin-bottom:5px}
+.matrix span{font-size:11.5px;color:var(--ink-2);line-height:1.5}
+
+/* ---------- toolkit orbit ---------- */
+.orbit-wrap{position:relative;display:grid;place-items:center;min-height:clamp(400px,46vw,540px)}
+.orbit{position:absolute;border:1px dashed #d6d3cd;border-radius:50%;width:clamp(300px,36vw,440px);aspect-ratio:1;
+  animation:spin 60s linear infinite;will-change:transform}
+.orbit--2{width:clamp(200px,24vw,300px);animation-duration:40s;animation-direction:reverse;opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:absolute;left:50%;top:50%;width:0;height:0}
+.orb .chip{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fff;
+  border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.08);
+  transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(-1 * clamp(150px,18vw,220px))) rotate(calc(-1 * var(--a)))}
+.orb .chip svg{width:22px;height:22px;fill:var(--ink)}
+.orb .chip b{font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:-.02em}
+.orb .spin-back{display:grid;place-items:center;width:100%;height:100%;animation:spinback 60s linear infinite}
+@keyframes spinback{to{transform:rotate(-360deg)}}
+.orbit-center{position:relative;z-index:2;text-align:center;max-width:196px;background:rgba(255,255,255,.9);padding:12px 4px}
+.orbit-center b{display:block;font-family:var(--display);font-size:clamp(20px,2.2vw,28px);font-weight:800;letter-spacing:-.04em;line-height:1.06}
+.orbit-center span{display:block;font-size:10.5px;color:var(--mute);margin-top:8px;line-height:1.5}
+
+/* ---------- experience ---------- */
+.exp-logos{display:flex;gap:8px;margin-bottom:clamp(22px,4vh,34px);flex-wrap:wrap}
+.exp-logos .lg{height:42px;min-width:42px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-2);transition:transform .35s var(--ease),border-color .35s}
+.exp-logos .lg:hover{transform:translateY(-2px);border-color:#dcd9d3}
+.exp-logos .lg b{font-family:var(--display);font-size:11px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.exp-logos .lg--ink{background:var(--ink);color:#fff;border-color:var(--ink)}
+.exp-logos .lg--ink b{color:#fff}
+.exp-stage{position:relative;min-height:520px}
+.exp-rows{position:absolute;left:0;top:20px;width:47%}
+.exp-row{display:grid;grid-template-columns:104px 1fr;gap:16px;padding:17px 0;border-bottom:1px solid var(--line)}
+.exp-row:first-child{border-top:1px solid var(--line)}
+.exp-row .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);padding-top:5px}
+.exp-row .v{font-size:14.5px;line-height:1.4;font-weight:500;letter-spacing:-.005em}
+.exp-row .v small{display:block;font-size:12px;font-weight:400;color:var(--ink-2);margin-top:3px;letter-spacing:0}
+.exp-lines{position:absolute;inset:0;z-index:1;overflow:visible;pointer-events:none}
+.exp-lines path{fill:none;stroke:#cfccc6;stroke-width:1.1}
+.exp-lines path.dotted{stroke-dasharray:2 4}
+.exp-node{position:absolute;left:57%;top:50%;transform:translate(-50%,-50%);z-index:2;width:168px;height:168px;display:grid;place-items:center}
+.exp-node .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed #cfccc6;animation:spin 34s linear infinite}
+.exp-node .ring::after{content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;border-radius:50%;background:var(--coral);transform:translateX(-50%)}
+.exp-node .face{width:104px;height:104px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff;
+  box-shadow:0 14px 34px rgba(0,0,0,.1)}
+.exp-node .face img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.exp-mark{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:2;width:150px;text-align:center}
+.exp-mark .box{width:92px;height:92px;border-radius:24px;background:var(--ink);color:#fff;margin:0 auto 14px;
+  display:grid;place-items:center;font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:-.04em;
+  box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.exp-mark .name{font-size:12.5px;font-weight:500}
+.exp-mark .sub{font-size:10.5px;color:var(--mute);margin-top:3px;letter-spacing:.04em}
+.exp-legend{display:flex;gap:30px;margin-top:30px;flex-wrap:wrap}
+.exp-legend div{font-size:10.5px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.exp-legend b{display:block;font-family:var(--display);font-size:19px;letter-spacing:-.02em;color:var(--ink);margin-top:4px;text-transform:none}
+
+/* ---------- contact ---------- */
+.cta{text-align:center}
+.cta .face{width:62px;height:62px;border-radius:50%;overflow:hidden;margin:0 auto 26px;border:1px solid var(--line);background:#fff;
+  box-shadow:0 12px 30px rgba(0,0,0,.1)}
+.cta .face img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.cta h2{font-size:clamp(30px,5vw,64px);line-height:1.02}
+.cta h2 .grey{color:var(--mute)}
+.cta-btns{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.cta-note{font-size:12px;color:var(--ink-2);margin-top:22px;line-height:1.6}
+.links{display:flex;gap:8px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.links a{font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:7px 13px;border-radius:var(--r);
+  border:1px solid var(--line);color:var(--ink-2);transition:border-color .3s,color .3s,transform .3s var(--ease)}
+.links a:hover{border-color:var(--ink);color:var(--ink);transform:translateY(-1px)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);padding:34px 0 40px}
+.foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.foot .who{font-size:12px;color:var(--ink-2);line-height:1.6}
+.foot .who b{display:block;font-family:var(--display);font-size:13px;letter-spacing:.02em;color:var(--ink);margin-bottom:4px}
+.foot-cols{display:flex;gap:44px;flex-wrap:wrap}
+.foot-col{display:flex;flex-direction:column;gap:7px}
+.foot-col .h{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.foot-col a,.foot-col span{font-size:12px;color:var(--ink-2)}
+.foot-col a:hover{color:var(--ink)}
+.foot-bar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:30px;padding-top:16px;
+  border-top:1px solid var(--line-2);font-size:10.5px;color:var(--mute);letter-spacing:.02em}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  .hero-stats{display:none}
+  .pills a{padding:7px 10px;font-size:11.5px}
+}
+@media(max-width:980px){
+  .about-grid{grid-template-columns:1fr}
+  .proof-grid{grid-template-columns:repeat(2,1fr)}
+  .matrix{grid-template-columns:repeat(2,1fr);row-gap:20px}
+  .matrix div:nth-child(2n){border-right:0;margin-right:0}
+}
+@media(max-width:900px){
+  .pills,.cv-pill{display:none}
+  .menu-btn{display:inline-flex}
+  .brand{font-size:11px}
+  .switch--nav button{padding:5px 9px;font-size:10.5px}
+  .hero{padding-top:70px;min-height:0;display:block}
+  .hero-word{position:static;text-align:center;top:auto}
+  .hero-chips{gap:7px}
+  .hero-chips .tag{font-size:11px;padding:8px 11px}
+  .brand{font-size:0;gap:0}
+  .brand-mark{font-size:11px}
+  .hero-photo{position:relative;left:auto;top:auto;transform:none;margin:-120px auto 0;width:min(80vw,312px)}
+  .hero-labels{display:none}
+  .hero-chips{display:flex}
+  .hero-copy{padding:0 0 26px;max-width:100%;margin:22px var(--pad) 0}
+  .hero-line{font-size:16px}
+  .hero-btns{margin-top:16px}
+  .scroll-hint{display:none}
+  .work-grid{grid-template-columns:1fr}
+  .work-card--wide{grid-column:auto}
+  .work-card--wide .badge{display:none}
+  .exp-logos .lg{height:38px;min-width:38px}
+  .exp-stage{min-height:0}
+  .exp-rows{position:static;width:100%}
+  .exp-lines,.exp-node,.exp-mark{display:none}
+  .exp-node--m{display:flex;align-items:center;gap:12px;margin:22px 0 4px}
+  .orbit-wrap{display:none}
+  .tool-grid{display:grid}
+  .cta h2{font-size:clamp(28px,7.4vw,44px)}
+  .foot-cols{gap:30px}
+}
+@media(max-width:600px){
+  .proof-grid{grid-template-columns:1fr}
+  .matrix{grid-template-columns:1fr}
+  .matrix div{border-right:0;margin-right:0;padding-right:0}
+  .hero-photo{margin-top:-126px;width:min(84vw,318px)}
+  .work-body{padding:18px 18px 16px}
+  .work-foot{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  .reveal{opacity:1;transform:none}
+  .pcard{opacity:1;transform:none}
+}
+</style>
+</head>
+<body data-mode="portfolio" id="top">
+
+<header class="nav">
+  <a class="brand" href="#top"><span class="brand-mark">SA</span> saif abozaid</a>
+  <nav class="pills" aria-label="Sections">
+    <a href="#work" class="is-active">Work</a>
+    <a href="#proof">Proof</a>
+    <a href="#toolkit">Toolkit</a>
+    <a href="#experience">Experience</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-right">
+    <div class="switch switch--nav" role="group" aria-label="Content set">
+      <button type="button" data-mode-btn="portfolio" aria-pressed="true">Portfolio</button>
+      <button type="button" data-mode-btn="cyber" aria-pressed="false">Cybersecurity</button>
+    </div>
+    <a class="cv-pill" href="Saif-Abozaid-CV.pdf" download>CV <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false"><span>Menu</span><i></i></button>
+  </div>
+</header>
+
+<div class="sheet" id="sheet">
+  <a href="#work">Work <span>01</span></a>
+  <a href="#proof">Proof <span>02</span></a>
+  <a href="#toolkit">Toolkit <span>03</span></a>
+  <a href="#experience">Experience <span>04</span></a>
+  <a href="#contact">Contact <span>05</span></a>
+  <a href="Saif-Abozaid-CV.pdf" download>CV PDF <span>PDF</span></a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <h1 class="hero-word" id="heroWord" aria-label="PORTFOLIO."><span class="wi"><span class="ltr" data-ch="P"><span class="roll"><span>P</span><span>0</span></span></span><span class="ltr" data-ch="O"><span class="roll"><span>O</span><span>0</span></span></span><span class="ltr" data-ch="R"><span class="roll"><span>R</span><span>0</span></span></span><span class="ltr" data-ch="T"><span class="roll"><span>T</span><span>0</span></span></span><span class="ltr" data-ch="F"><span class="roll"><span>F</span><span>0</span></span></span><span class="ltr" data-ch="O"><span class="roll"><span>O</span><span>0</span></span></span><span class="ltr" data-ch="L"><span class="roll"><span>L</span><span>0</span></span></span><span class="ltr" data-ch="I"><span class="roll"><span>I</span><span>0</span></span></span><span class="ltr" data-ch="O"><span class="roll"><span>O</span><span>0</span></span></span><span class="ltr ltr--dot"><span class="roll"><span>.</span></span></span></span></h1>
+
+  <div class="hero-photo" id="heroPhoto">
+    <img src="hero-cutout.png" alt="Saif Abozaid" width="864" height="1152" />
+  </div>
+
+  <div class="hero-labels">
+    <span class="tag tag--dark tag--1"><i></i>Nmap + Wireshark</span>
+    <span class="tag tag--light tag--2"><i></i>Based in Egypt</span>
+    <span class="tag tag--dark tag--3"><i></i>Kali Linux labs</span>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hstat"><b data-count="24" data-dec="0">0</b><span>public repos</span></div>
+    <div class="hstat"><b data-count="3" data-dec="0">0</b><span>security tools built</span></div>
+    <div class="hstat"><b data-count="0.80" data-dec="2">0</b><span>model test AUC</span></div>
+  </div>
+
+  <div class="wrap hero-copy">
+    <div class="hero-chips">
+      <span class="tag tag--dark"><i></i>Nmap + Wireshark</span>
+      <span class="tag tag--light"><i></i>Based in Egypt</span>
+      <span class="tag tag--dark"><i></i>Kali Linux labs</span>
+    </div>
+    <p class="hero-line only-portfolio">I study security. <em>I build the tools for it.</em></p>
+    <p class="hero-line only-cyber">I read the traffic. <em>Then I write the scanner.</em></p>
+    <p class="status"><i></i>Open to cybersecurity internships</p>
+    <div class="hero-btns">
+      <a class="pill pill--dark" href="#work">See the work</a>
+      <a class="pill pill--light" href="Saif-Abozaid-CV.pdf" target="_blank" rel="noopener">Download CV</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><b></b>Scroll</div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="sec sec--line" id="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <p class="eyebrow">About 01</p>
+      <h2 style="margin-top:14px">Most of what I know <span class="grey">came from labs, not lectures.</span></h2>
+    </div>
+    <div class="reveal" data-d="1">
+      <p class="about-copy">I'm Saif Abozaid, a cybersecurity student at <strong>Delta University for Science and Technology</strong> in Egypt. The work I care about is practical: stand up a lab, scan it, read the packets, and then write the tool that should have caught what the scanner missed.</p>
+      <p class="about-copy" style="margin-top:14px">I work in Linux, break dependencies in a safe place before someone does it in production, and write the scanners in <strong>TypeScript</strong> and <strong>Python</strong>. The repos are public.</p>
+      <div class="facts">
+        <span class="fact"><i></i>Delta University</span>
+        <span class="fact"><i></i>Cybersecurity</span>
+        <span class="fact"><i></i>Egypt</span>
+        <span class="fact"><i></i>Open to internships</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SELECTED WORK ============ -->
+<section class="sec sec--line" id="work">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Selected work 02</p>
+      <h2 class="only-portfolio">Five things I built, <span class="grey">and the code is public.</span></h2>
+      <h2 class="only-cyber">Scanners, a detector, <span class="grey">and a classifier.</span></h2>
+      <p class="sub only-portfolio">Dependency scanning, phishing detection, a vulnerability classifier and an air-quality forecast. Different problems, same habit: read the evidence, then write the tool.</p>
+      <p class="sub only-cyber">Three scanners, a phishing detector and a fine-tuned classifier. Each one ends in something you can run, not a slide.</p>
+    </div>
+
+    <div class="work-grid">
+
+      <article class="work-card tilt reveal" data-d="1">
+        <a href="https://github.com/seif2222/VulnForge" target="_blank" rel="noopener">
+          <div class="work-shot">
+            <img src="work-vulnforge.png" alt="VulnForge dashboard showing findings by severity and a findings table" loading="lazy" />
+            <span class="badge"><i></i>OSV-backed</span>
+          </div>
+          <div class="work-body">
+            <h3>VulnForge</h3>
+            <p class="work-out">Reads a lockfile, asks OSV.dev about every package, ranks what comes back and writes a JSON report you can defend. CLI, terminal UI and a local dashboard.</p>
+            <div class="work-foot">
+              <div class="tags"><span>TypeScript</span><span>CLI</span><span>Dashboard</span></div>
+              <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+      <article class="work-card tilt reveal" data-d="2">
+        <a href="https://github.com/seif2222/Phish-Guard" target="_blank" rel="noopener">
+          <div class="work-shot">
+            <img src="work-phishguard.png" alt="PhishGuard risk banner inside Gmail" loading="lazy" />
+            <span class="badge"><i></i>Gmail + Outlook</span>
+          </div>
+          <div class="work-body">
+            <h3>Phish-Guard</h3>
+            <p class="work-out">A Chrome extension that scores the email you just opened, names the red flags, and falls back to heuristics when the model is unreachable.</p>
+            <div class="work-foot">
+              <div class="tags"><span>TypeScript</span><span>Groq</span><span>React</span></div>
+              <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+      <article class="work-card tilt reveal" data-d="1">
+        <a href="https://github.com/seif2222/forge-finetune" target="_blank" rel="noopener">
+          <div class="work-shot work-shot--type">
+            <pre><span class="c"># Qwen2.5-Coder-1.5B · QLoRA</span>
+<span class="c"># in: one C function</span>
+<span class="c"># out: vulnerable: yes | no</span>
+
+split      project-disjoint
+test rows  <span class="y">2,164</span>   (<span class="y">2,125</span> scored)
+auc        <span class="k">0.7995</span>  (0.7794-0.8177)
+best f1    <span class="k">0.743</span></pre>
+            <span class="badge"><i></i>0.80 test AUC</span>
+          </div>
+          <div class="work-body">
+            <h3>forge-finetune</h3>
+            <p class="work-out">A 1.5B coder model fine-tuned to call a C or C++ function vulnerable, scored on a project-disjoint split so near-duplicates cannot inflate the number.</p>
+            <div class="work-foot">
+              <div class="tags"><span>Python</span><span>QLoRA</span><span>Colab</span></div>
+              <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+      <article class="work-card tilt reveal" data-d="2">
+        <a href="https://github.com/seif2222/DepScan" target="_blank" rel="noopener">
+          <div class="work-shot work-shot--type">
+            <pre><span class="c"># PROJECT_RULES 1.1</span>
+a finding exists because
+<span class="k">advisory id + semver range</span>
+<span class="k">+ a lockfile read</span>
+
+llm  explain()  suggest()
+llm  never create, remove,
+     downgrade or re-rank</pre>
+            <span class="badge"><i></i>Engine decides</span>
+          </div>
+          <div class="work-body">
+            <h3>DepScan</h3>
+            <p class="work-out">The deterministic engine decides whether a vulnerability exists. The LLM only explains it. A pnpm monorepo with its own CLI and report dashboard.</p>
+            <div class="work-foot">
+              <div class="tags"><span>TypeScript</span><span>pnpm</span><span>CLI</span></div>
+              <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+      <article class="work-card work-card--wide tilt reveal only-portfolio" data-d="1">
+        <a href="https://github.com/seif2222/cairo-air" target="_blank" rel="noopener">
+          <div class="work-shot">
+            <img src="work-cairoair.png" alt="CairoAir app screen with the PM2.5 forecast" loading="lazy" />
+            <span class="badge"><i></i>24h forecast</span>
+          </div>
+          <div class="work-body">
+            <h3>cairo-air</h3>
+            <p class="work-out">A 24-hour PM2.5 forecast for Cairo, with the health advisory in Arabic, a dashboard and an installable app. It runs on a scheduled job with no GPU and no API key.</p>
+            <div class="work-foot">
+              <div class="tags"><span>Python</span><span>Flask</span><span>PWA</span></div>
+              <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROOF ============ -->
+<section class="sec proof" id="proof">
+  <style>
+  .mapband{margin:34px 0 6px}
+  .mapband-in{width:100%;aspect-ratio:1000/300;opacity:.9;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  .mapband-in svg{width:100%;height:100%;display:block}
+  @media(max-width:760px){ .mapband{margin:22px 0 2px} }
+  .mapcap{margin:14px 0 4px;display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--mute);position:relative;z-index:2}
+  .mapcap i{width:7px;height:7px;border-radius:50%;background:var(--coral);display:inline-block;box-shadow:0 0 0 4px rgba(255,90,54,.16)}
+  </style>
+  <div class="wrap proof-inner">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Proof 03</p>
+      <h2>Proof, <span class="grey">not testimonials.</span></h2>
+      <p class="sub">No client quotes and no borrowed logos. A degree in progress, a model with a measured score and code you can open. Check any of it without asking me.</p>
+    </div>
+
+    <div class="proof-grid">
+      <div class="pcard">
+        <span class="k"><i></i>Graduation project</span>
+        <b>VulnForge <em>SEC415</em></b>
+        <p>A dependency scanner for npm and Python projects, paired with a fine-tuned Qwen2.5-Coder that flags vulnerable C/C++ functions.</p>
+      </div>
+      <div class="pcard">
+        <span class="k"><i></i>Measured</span>
+        <b>0.7995 ROC-AUC</b>
+        <p>The Dec 5 run of his fine-tune, on a project-disjoint split where whole projects are held out of training. 2,164 rows, best F1 0.743.</p>
+      </div>
+      <div class="pcard">
+        <span class="k"><i></i>Shipped</span>
+        <b>Three public tools</b>
+        <p>VulnForge, Phish-Guard and DepScan, each one open on GitHub under seif2222 with its commits and its README.</p>
+      </div>
+      <div class="pcard">
+        <span class="k"><i></i>Code</span>
+        <b>24 public repositories</b>
+        <p>Counted on his GitHub profile on 29 December 2026. Every tool on this page is one of them.</p>
+      </div>
+    </div>
+
+    <div class="mapband reveal" data-d="3">
+      <div class="mapband-in" aria-hidden="true"><svg viewBox="0 55 1000 300" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g fill="#bfbbb4">
+<circle cx="244.4" cy="22.2" r="2.1"/>
+<circle cx="255.6" cy="22.2" r="2.1"/>
+<circle cx="266.7" cy="22.2" r="2.1"/>
+<circle cx="277.8" cy="22.2" r="2.1"/>
+<circle cx="288.9" cy="22.2" r="2.1"/>
+<circle cx="300.0" cy="22.2" r="2.1"/>
+<circle cx="311.1" cy="22.2" r="2.1"/>
+<circle cx="322.2" cy="22.2" r="2.1"/>
+<circle cx="333.3" cy="22.2" r="2.1"/>
+<circle cx="344.4" cy="22.2" r="2.1"/>
+<circle cx="355.6" cy="22.2" r="2.1"/>
+<circle cx="366.7" cy="22.2" r="2.1"/>
+<circle cx="377.8" cy="22.2" r="2.1"/>
+<circle cx="388.9" cy="22.2" r="2.1"/>
+<circle cx="400.0" cy="22.2" r="2.1"/>
+<circle cx="411.1" cy="22.2" r="2.1"/>
+<circle cx="422.2" cy="22.2" r="2.1"/>
+<circle cx="433.3" cy="22.2" r="2.1"/>
+<circle cx="444.4" cy="22.2" r="2.1"/>
+<circle cx="455.6" cy="22.2" r="2.1"/>
+<circle cx="166.7" cy="33.3" r="2.1"/>
+<circle cx="188.9" cy="33.3" r="2.1"/>
+<circle cx="222.2" cy="33.3" r="2.1"/>
+<circle cx="233.3" cy="33.3" r="2.1"/>
+<circle cx="255.6" cy="33.3" r="2.1"/>
+<circle cx="266.7" cy="33.3" r="2.1"/>
+<circle cx="277.8" cy="33.3" r="2.1"/>
+<circle cx="300.0" cy="33.3" r="2.1"/>
+<circle cx="311.1" cy="33.3" r="2.1"/>
+<circle cx="322.2" cy="33.3" r="2.1"/>
+<circle cx="333.3" cy="33.3" r="2.1"/>
+<circle cx="344.4" cy="33.3" r="2.1"/>
+<circle cx="355.6" cy="33.3" r="2.1"/>
+<circle cx="366.7" cy="33.3" r="2.1"/>
+<circle cx="377.8" cy="33.3" r="2.1"/>
+<circle cx="388.9" cy="33.3" r="2.1"/>
+<circle cx="400.0" cy="33.3" r="2.1"/>
+<circle cx="411.1" cy="33.3" r="2.1"/>
+<circle cx="422.2" cy="33.3" r="2.1"/>
+<circle cx="433.3" cy="33.3" r="2.1"/>
+<circle cx="444.4" cy="33.3" r="2.1"/>
+<circle cx="544.4" cy="33.3" r="2.1"/>
+<circle cx="555.6" cy="33.3" r="2.1"/>
+<circle cx="566.7" cy="33.3" r="2.1"/>
+<circle cx="788.9" cy="33.3" r="2.1"/>
+<circle cx="155.6" cy="44.4" r="2.1"/>
+<circle cx="166.7" cy="44.4" r="2.1"/>
+<circle cx="177.8" cy="44.4" r="2.1"/>
+<circle cx="200.0" cy="44.4" r="2.1"/>
+<circle cx="222.2" cy="44.4" r="2.1"/>
+<circle cx="233.3" cy="44.4" r="2.1"/>
+<circle cx="244.4" cy="44.4" r="2.1"/>
+<circle cx="255.6" cy="44.4" r="2.1"/>
+<circle cx="266.7" cy="44.4" r="2.1"/>
+<circle cx="277.8" cy="44.4" r="2.1"/>
+<circle cx="344.4" cy="44.4" r="2.1"/>
+<circle cx="355.6" cy="44.4" r="2.1"/>
+<circle cx="366.7" cy="44.4" r="2.1"/>
+<circle cx="377.8" cy="44.4" r="2.1"/>
+<circle cx="388.9" cy="44.4" r="2.1"/>
+<circle cx="400.0" cy="44.4" r="2.1"/>
+<circle cx="411.1" cy="44.4" r="2.1"/>
+<circle cx="422.2" cy="44.4" r="2.1"/>
+<circle cx="433.3" cy="44.4" r="2.1"/>
+<circle cx="655.6" cy="44.4" r="2.1"/>
+<circle cx="722.2" cy="44.4" r="2.1"/>
+<circle cx="733.3" cy="44.4" r="2.1"/>
+<circle cx="744.4" cy="44.4" r="2.1"/>
+<circle cx="755.6" cy="44.4" r="2.1"/>
+<circle cx="766.7" cy="44.4" r="2.1"/>
+<circle cx="777.8" cy="44.4" r="2.1"/>
+<circle cx="788.9" cy="44.4" r="2.1"/>
+<circle cx="800.0" cy="44.4" r="2.1"/>
+<circle cx="811.1" cy="44.4" r="2.1"/>
+<circle cx="822.2" cy="44.4" r="2.1"/>
+<circle cx="844.4" cy="44.4" r="2.1"/>
+<circle cx="855.6" cy="44.4" r="2.1"/>
+<circle cx="888.9" cy="44.4" r="2.1"/>
+<circle cx="44.4" cy="55.6" r="2.1"/>
+<circle cx="55.6" cy="55.6" r="2.1"/>
+<circle cx="66.7" cy="55.6" r="2.1"/>
+<circle cx="77.8" cy="55.6" r="2.1"/>
+<circle cx="88.9" cy="55.6" r="2.1"/>
+<circle cx="100.0" cy="55.6" r="2.1"/>
+<circle cx="111.1" cy="55.6" r="2.1"/>
+<circle cx="122.2" cy="55.6" r="2.1"/>
+<circle cx="133.3" cy="55.6" r="2.1"/>
+<circle cx="144.4" cy="55.6" r="2.1"/>
+<circle cx="155.6" cy="55.6" r="2.1"/>
+<circle cx="166.7" cy="55.6" r="2.1"/>
+<circle cx="177.8" cy="55.6" r="2.1"/>
+<circle cx="188.9" cy="55.6" r="2.1"/>
+<circle cx="200.0" cy="55.6" r="2.1"/>
+<circle cx="211.1" cy="55.6" r="2.1"/>
+<circle cx="222.2" cy="55.6" r="2.1"/>
+<circle cx="233.3" cy="55.6" r="2.1"/>
+<circle cx="244.4" cy="55.6" r="2.1"/>
+<circle cx="266.7" cy="55.6" r="2.1"/>
+<circle cx="277.8" cy="55.6" r="2.1"/>
+<circle cx="288.9" cy="55.6" r="2.1"/>
+<circle cx="300.0" cy="55.6" r="2.1"/>
+<circle cx="311.1" cy="55.6" r="2.1"/>
+<circle cx="355.6" cy="55.6" r="2.1"/>
+<circle cx="366.7" cy="55.6" r="2.1"/>
+<circle cx="377.8" cy="55.6" r="2.1"/>
+<circle cx="388.9" cy="55.6" r="2.1"/>
+<circle cx="400.0" cy="55.6" r="2.1"/>
+<circle cx="411.1" cy="55.6" r="2.1"/>
+<circle cx="422.2" cy="55.6" r="2.1"/>
+<circle cx="555.6" cy="55.6" r="2.1"/>
+<circle cx="566.7" cy="55.6" r="2.1"/>
+<circle cx="577.8" cy="55.6" r="2.1"/>
+<circle cx="588.9" cy="55.6" r="2.1"/>
+<circle cx="600.0" cy="55.6" r="2.1"/>
+<circle cx="666.7" cy="55.6" r="2.1"/>
+<circle cx="677.8" cy="55.6" r="2.1"/>
+<circle cx="688.9" cy="55.6" r="2.1"/>
+<circle cx="700.0" cy="55.6" r="2.1"/>
+<circle cx="711.1" cy="55.6" r="2.1"/>
+<circle cx="722.2" cy="55.6" r="2.1"/>
+<circle cx="733.3" cy="55.6" r="2.1"/>
+<circle cx="744.4" cy="55.6" r="2.1"/>
+<circle cx="755.6" cy="55.6" r="2.1"/>
+<circle cx="766.7" cy="55.6" r="2.1"/>
+<circle cx="777.8" cy="55.6" r="2.1"/>
+<circle cx="788.9" cy="55.6" r="2.1"/>
+<circle cx="800.0" cy="55.6" r="2.1"/>
+<circle cx="811.1" cy="55.6" r="2.1"/>
+<circle cx="822.2" cy="55.6" r="2.1"/>
+<circle cx="833.3" cy="55.6" r="2.1"/>
+<circle cx="844.4" cy="55.6" r="2.1"/>
+<circle cx="855.6" cy="55.6" r="2.1"/>
+<circle cx="866.7" cy="55.6" r="2.1"/>
+<circle cx="877.8" cy="55.6" r="2.1"/>
+<circle cx="888.9" cy="55.6" r="2.1"/>
+<circle cx="900.0" cy="55.6" r="2.1"/>
+<circle cx="911.1" cy="55.6" r="2.1"/>
+<circle cx="922.2" cy="55.6" r="2.1"/>
+<circle cx="933.3" cy="55.6" r="2.1"/>
+<circle cx="944.4" cy="55.6" r="2.1"/>
+<circle cx="955.6" cy="55.6" r="2.1"/>
+<circle cx="977.8" cy="55.6" r="2.1"/>
+<circle cx="988.9" cy="55.6" r="2.1"/>
+<circle cx="0.0" cy="66.7" r="2.1"/>
+<circle cx="22.2" cy="66.7" r="2.1"/>
+<circle cx="33.3" cy="66.7" r="2.1"/>
+<circle cx="44.4" cy="66.7" r="2.1"/>
+<circle cx="55.6" cy="66.7" r="2.1"/>
+<circle cx="66.7" cy="66.7" r="2.1"/>
+<circle cx="77.8" cy="66.7" r="2.1"/>
+<circle cx="88.9" cy="66.7" r="2.1"/>
+<circle cx="100.0" cy="66.7" r="2.1"/>
+<circle cx="111.1" cy="66.7" r="2.1"/>
+<circle cx="122.2" cy="66.7" r="2.1"/>
+<circle cx="133.3" cy="66.7" r="2.1"/>
+<circle cx="144.4" cy="66.7" r="2.1"/>
+<circle cx="155.6" cy="66.7" r="2.1"/>
+<circle cx="166.7" cy="66.7" r="2.1"/>
+<circle cx="177.8" cy="66.7" r="2.1"/>
+<circle cx="188.9" cy="66.7" r="2.1"/>
+<circle cx="200.0" cy="66.7" r="2.1"/>
+<circle cx="211.1" cy="66.7" r="2.1"/>
+<circle cx="222.2" cy="66.7" r="2.1"/>
+<circle cx="233.3" cy="66.7" r="2.1"/>
+<circle cx="244.4" cy="66.7" r="2.1"/>
+<circle cx="255.6" cy="66.7" r="2.1"/>
+<circle cx="266.7" cy="66.7" r="2.1"/>
+<circle cx="277.8" cy="66.7" r="2.1"/>
+<circle cx="288.9" cy="66.7" r="2.1"/>
+<circle cx="300.0" cy="66.7" r="2.1"/>
+<circle cx="311.1" cy="66.7" r="2.1"/>
+<circle cx="322.2" cy="66.7" r="2.1"/>
+<circle cx="333.3" cy="66.7" r="2.1"/>
+<circle cx="344.4" cy="66.7" r="2.1"/>
+<circle cx="355.6" cy="66.7" r="2.1"/>
+<circle cx="366.7" cy="66.7" r="2.1"/>
+<circle cx="377.8" cy="66.7" r="2.1"/>
+<circle cx="388.9" cy="66.7" r="2.1"/>
+<circle cx="400.0" cy="66.7" r="2.1"/>
+<circle cx="411.1" cy="66.7" r="2.1"/>
+<circle cx="422.2" cy="66.7" r="2.1"/>
+<circle cx="433.3" cy="66.7" r="2.1"/>
+<circle cx="444.4" cy="66.7" r="2.1"/>
+<circle cx="455.6" cy="66.7" r="2.1"/>
+<circle cx="466.7" cy="66.7" r="2.1"/>
+<circle cx="477.8" cy="66.7" r="2.1"/>
+<circle cx="488.9" cy="66.7" r="2.1"/>
+<circle cx="500.0" cy="66.7" r="2.1"/>
+<circle cx="511.1" cy="66.7" r="2.1"/>
+<circle cx="522.2" cy="66.7" r="2.1"/>
+<circle cx="533.3" cy="66.7" r="2.1"/>
+<circle cx="566.7" cy="66.7" r="2.1"/>
+<circle cx="600.0" cy="66.7" r="2.1"/>
+<circle cx="44.4" cy="77.8" r="2.1"/>
+<circle cx="55.6" cy="77.8" r="2.1"/>
+<circle cx="66.7" cy="77.8" r="2.1"/>
+<circle cx="77.8" cy="77.8" r="2.1"/>
+<circle cx="88.9" cy="77.8" r="2.1"/>
+<circle cx="100.0" cy="77.8" r="2.1"/>
+<circle cx="111.1" cy="77.8" r="2.1"/>
+<circle cx="122.2" cy="77.8" r="2.1"/>
+<circle cx="133.3" cy="77.8" r="2.1"/>
+<circle cx="144.4" cy="77.8" r="2.1"/>
+<circle cx="155.6" cy="77.8" r="2.1"/>
+<circle cx="166.7" cy="77.8" r="2.1"/>
+<circle cx="177.8" cy="77.8" r="2.1"/>
+<circle cx="188.9" cy="77.8" r="2.1"/>
+<circle cx="200.0" cy="77.8" r="2.1"/>
+<circle cx="211.1" cy="77.8" r="2.1"/>
+<circle cx="222.2" cy="77.8" r="2.1"/>
+<circle cx="233.3" cy="77.8" r="2.1"/>
+<circle cx="277.8" cy="77.8" r="2.1"/>
+<circle cx="288.9" cy="77.8" r="2.1"/>
+<circle cx="300.0" cy="77.8" r="2.1"/>
+<circle cx="366.7" cy="77.8" r="2.1"/>
+<circle cx="377.8" cy="77.8" r="2.1"/>
+<circle cx="511.1" cy="77.8" r="2.1"/>
+<circle cx="522.2" cy="77.8" r="2.1"/>
+<circle cx="533.3" cy="77.8" r="2.1"/>
+<circle cx="544.4" cy="77.8" r="2.1"/>
+<circle cx="566.7" cy="77.8" r="2.1"/>
+<circle cx="577.8" cy="77.8" r="2.1"/>
+<circle cx="588.9" cy="77.8" r="2.1"/>
+<circle cx="600.0" cy="77.8" r="2.1"/>
+<circle cx="611.1" cy="77.8" r="2.1"/>
+<circle cx="622.2" cy="77.8" r="2.1"/>
+<circle cx="633.3" cy="77.8" r="2.1"/>
+<circle cx="644.4" cy="77.8" r="2.1"/>
+<circle cx="655.6" cy="77.8" r="2.1"/>
+<circle cx="666.7" cy="77.8" r="2.1"/>
+<circle cx="677.8" cy="77.8" r="2.1"/>
+<circle cx="688.9" cy="77.8" r="2.1"/>
+<circle cx="700.0" cy="77.8" r="2.1"/>
+<circle cx="711.1" cy="77.8" r="2.1"/>
+<circle cx="722.2" cy="77.8" r="2.1"/>
+<circle cx="733.3" cy="77.8" r="2.1"/>
+<circle cx="744.4" cy="77.8" r="2.1"/>
+<circle cx="755.6" cy="77.8" r="2.1"/>
+<circle cx="766.7" cy="77.8" r="2.1"/>
+<circle cx="777.8" cy="77.8" r="2.1"/>
+<circle cx="788.9" cy="77.8" r="2.1"/>
+<circle cx="800.0" cy="77.8" r="2.1"/>
+<circle cx="811.1" cy="77.8" r="2.1"/>
+<circle cx="822.2" cy="77.8" r="2.1"/>
+<circle cx="833.3" cy="77.8" r="2.1"/>
+<circle cx="844.4" cy="77.8" r="2.1"/>
+<circle cx="855.6" cy="77.8" r="2.1"/>
+<circle cx="866.7" cy="77.8" r="2.1"/>
+<circle cx="877.8" cy="77.8" r="2.1"/>
+<circle cx="888.9" cy="77.8" r="2.1"/>
+<circle cx="900.0" cy="77.8" r="2.1"/>
+<circle cx="911.1" cy="77.8" r="2.1"/>
+<circle cx="922.2" cy="77.8" r="2.1"/>
+<circle cx="933.3" cy="77.8" r="2.1"/>
+<circle cx="944.4" cy="77.8" r="2.1"/>
+<circle cx="955.6" cy="77.8" r="2.1"/>
+<circle cx="966.7" cy="77.8" r="2.1"/>
+<circle cx="977.8" cy="77.8" r="2.1"/>
+<circle cx="66.7" cy="88.9" r="2.1"/>
+<circle cx="133.3" cy="88.9" r="2.1"/>
+<circle cx="144.4" cy="88.9" r="2.1"/>
+<circle cx="155.6" cy="88.9" r="2.1"/>
+<circle cx="166.7" cy="88.9" r="2.1"/>
+<circle cx="177.8" cy="88.9" r="2.1"/>
+<circle cx="188.9" cy="88.9" r="2.1"/>
+<circle cx="200.0" cy="88.9" r="2.1"/>
+<circle cx="211.1" cy="88.9" r="2.1"/>
+<circle cx="222.2" cy="88.9" r="2.1"/>
+<circle cx="233.3" cy="88.9" r="2.1"/>
+<circle cx="244.4" cy="88.9" r="2.1"/>
+<circle cx="288.9" cy="88.9" r="2.1"/>
+<circle cx="300.0" cy="88.9" r="2.1"/>
+<circle cx="311.1" cy="88.9" r="2.1"/>
+<circle cx="322.2" cy="88.9" r="2.1"/>
+<circle cx="488.9" cy="88.9" r="2.1"/>
+<circle cx="522.2" cy="88.9" r="2.1"/>
+<circle cx="533.3" cy="88.9" r="2.1"/>
+<circle cx="544.4" cy="88.9" r="2.1"/>
+<circle cx="566.7" cy="88.9" r="2.1"/>
+<circle cx="577.8" cy="88.9" r="2.1"/>
+<circle cx="588.9" cy="88.9" r="2.1"/>
+<circle cx="600.0" cy="88.9" r="2.1"/>
+<circle cx="611.1" cy="88.9" r="2.1"/>
+<circle cx="622.2" cy="88.9" r="2.1"/>
+<circle cx="633.3" cy="88.9" r="2.1"/>
+<circle cx="644.4" cy="88.9" r="2.1"/>
+<circle cx="655.6" cy="88.9" r="2.1"/>
+<circle cx="666.7" cy="88.9" r="2.1"/>
+<circle cx="677.8" cy="88.9" r="2.1"/>
+<circle cx="688.9" cy="88.9" r="2.1"/>
+<circle cx="700.0" cy="88.9" r="2.1"/>
+<circle cx="711.1" cy="88.9" r="2.1"/>
+<circle cx="722.2" cy="88.9" r="2.1"/>
+<circle cx="733.3" cy="88.9" r="2.1"/>
+<circle cx="744.4" cy="88.9" r="2.1"/>
+<circle cx="755.6" cy="88.9" r="2.1"/>
+<circle cx="766.7" cy="88.9" r="2.1"/>
+<circle cx="777.8" cy="88.9" r="2.1"/>
+<circle cx="788.9" cy="88.9" r="2.1"/>
+<circle cx="800.0" cy="88.9" r="2.1"/>
+<circle cx="811.1" cy="88.9" r="2.1"/>
+<circle cx="822.2" cy="88.9" r="2.1"/>
+<circle cx="833.3" cy="88.9" r="2.1"/>
+<circle cx="844.4" cy="88.9" r="2.1"/>
+<circle cx="855.6" cy="88.9" r="2.1"/>
+<circle cx="866.7" cy="88.9" r="2.1"/>
+<circle cx="877.8" cy="88.9" r="2.1"/>
+<circle cx="933.3" cy="88.9" r="2.1"/>
+<circle cx="944.4" cy="88.9" r="2.1"/>
+<circle cx="144.4" cy="100.0" r="2.1"/>
+<circle cx="155.6" cy="100.0" r="2.1"/>
+<circle cx="166.7" cy="100.0" r="2.1"/>
+<circle cx="177.8" cy="100.0" r="2.1"/>
+<circle cx="188.9" cy="100.0" r="2.1"/>
+<circle cx="200.0" cy="100.0" r="2.1"/>
+<circle cx="211.1" cy="100.0" r="2.1"/>
+<circle cx="222.2" cy="100.0" r="2.1"/>
+<circle cx="233.3" cy="100.0" r="2.1"/>
+<circle cx="244.4" cy="100.0" r="2.1"/>
+<circle cx="255.6" cy="100.0" r="2.1"/>
+<circle cx="266.7" cy="100.0" r="2.1"/>
+<circle cx="288.9" cy="100.0" r="2.1"/>
+<circle cx="300.0" cy="100.0" r="2.1"/>
+<circle cx="311.1" cy="100.0" r="2.1"/>
+<circle cx="322.2" cy="100.0" r="2.1"/>
+<circle cx="333.3" cy="100.0" r="2.1"/>
+<circle cx="344.4" cy="100.0" r="2.1"/>
+<circle cx="477.8" cy="100.0" r="2.1"/>
+<circle cx="488.9" cy="100.0" r="2.1"/>
+<circle cx="500.0" cy="100.0" r="2.1"/>
+<circle cx="511.1" cy="100.0" r="2.1"/>
+<circle cx="522.2" cy="100.0" r="2.1"/>
+<circle cx="533.3" cy="100.0" r="2.1"/>
+<circle cx="544.4" cy="100.0" r="2.1"/>
+<circle cx="555.6" cy="100.0" r="2.1"/>
+<circle cx="566.7" cy="100.0" r="2.1"/>
+<circle cx="577.8" cy="100.0" r="2.1"/>
+<circle cx="588.9" cy="100.0" r="2.1"/>
+<circle cx="600.0" cy="100.0" r="2.1"/>
+<circle cx="611.1" cy="100.0" r="2.1"/>
+<circle cx="622.2" cy="100.0" r="2.1"/>
+<circle cx="633.3" cy="100.0" r="2.1"/>
+<circle cx="644.4" cy="100.0" r="2.1"/>
+<circle cx="655.6" cy="100.0" r="2.1"/>
+<circle cx="666.7" cy="100.0" r="2.1"/>
+<circle cx="677.8" cy="100.0" r="2.1"/>
+<circle cx="688.9" cy="100.0" r="2.1"/>
+<circle cx="700.0" cy="100.0" r="2.1"/>
+<circle cx="711.1" cy="100.0" r="2.1"/>
+<circle cx="722.2" cy="100.0" r="2.1"/>
+<circle cx="733.3" cy="100.0" r="2.1"/>
+<circle cx="744.4" cy="100.0" r="2.1"/>
+<circle cx="755.6" cy="100.0" r="2.1"/>
+<circle cx="766.7" cy="100.0" r="2.1"/>
+<circle cx="777.8" cy="100.0" r="2.1"/>
+<circle cx="788.9" cy="100.0" r="2.1"/>
+<circle cx="800.0" cy="100.0" r="2.1"/>
+<circle cx="811.1" cy="100.0" r="2.1"/>
+<circle cx="822.2" cy="100.0" r="2.1"/>
+<circle cx="833.3" cy="100.0" r="2.1"/>
+<circle cx="844.4" cy="100.0" r="2.1"/>
+<circle cx="855.6" cy="100.0" r="2.1"/>
+<circle cx="866.7" cy="100.0" r="2.1"/>
+<circle cx="877.8" cy="100.0" r="2.1"/>
+<circle cx="888.9" cy="100.0" r="2.1"/>
+<circle cx="933.3" cy="100.0" r="2.1"/>
+<circle cx="944.4" cy="100.0" r="2.1"/>
+<circle cx="144.4" cy="111.1" r="2.1"/>
+<circle cx="155.6" cy="111.1" r="2.1"/>
+<circle cx="166.7" cy="111.1" r="2.1"/>
+<circle cx="177.8" cy="111.1" r="2.1"/>
+<circle cx="188.9" cy="111.1" r="2.1"/>
+<circle cx="200.0" cy="111.1" r="2.1"/>
+<circle cx="211.1" cy="111.1" r="2.1"/>
+<circle cx="222.2" cy="111.1" r="2.1"/>
+<circle cx="233.3" cy="111.1" r="2.1"/>
+<circle cx="244.4" cy="111.1" r="2.1"/>
+<circle cx="255.6" cy="111.1" r="2.1"/>
+<circle cx="266.7" cy="111.1" r="2.1"/>
+<circle cx="277.8" cy="111.1" r="2.1"/>
+<circle cx="288.9" cy="111.1" r="2.1"/>
+<circle cx="300.0" cy="111.1" r="2.1"/>
+<circle cx="311.1" cy="111.1" r="2.1"/>
+<circle cx="322.2" cy="111.1" r="2.1"/>
+<circle cx="344.4" cy="111.1" r="2.1"/>
+<circle cx="500.0" cy="111.1" r="2.1"/>
+<circle cx="511.1" cy="111.1" r="2.1"/>
+<circle cx="522.2" cy="111.1" r="2.1"/>
+<circle cx="533.3" cy="111.1" r="2.1"/>
+<circle cx="544.4" cy="111.1" r="2.1"/>
+<circle cx="555.6" cy="111.1" r="2.1"/>
+<circle cx="566.7" cy="111.1" r="2.1"/>
+<circle cx="577.8" cy="111.1" r="2.1"/>
+<circle cx="588.9" cy="111.1" r="2.1"/>
+<circle cx="600.0" cy="111.1" r="2.1"/>
+<circle cx="611.1" cy="111.1" r="2.1"/>
+<circle cx="622.2" cy="111.1" r="2.1"/>
+<circle cx="633.3" cy="111.1" r="2.1"/>
+<circle cx="644.4" cy="111.1" r="2.1"/>
+<circle cx="655.6" cy="111.1" r="2.1"/>
+<circle cx="666.7" cy="111.1" r="2.1"/>
+<circle cx="677.8" cy="111.1" r="2.1"/>
+<circle cx="688.9" cy="111.1" r="2.1"/>
+<circle cx="700.0" cy="111.1" r="2.1"/>
+<circle cx="711.1" cy="111.1" r="2.1"/>
+<circle cx="722.2" cy="111.1" r="2.1"/>
+<circle cx="733.3" cy="111.1" r="2.1"/>
+<circle cx="744.4" cy="111.1" r="2.1"/>
+<circle cx="755.6" cy="111.1" r="2.1"/>
+<circle cx="766.7" cy="111.1" r="2.1"/>
+<circle cx="777.8" cy="111.1" r="2.1"/>
+<circle cx="788.9" cy="111.1" r="2.1"/>
+<circle cx="800.0" cy="111.1" r="2.1"/>
+<circle cx="811.1" cy="111.1" r="2.1"/>
+<circle cx="822.2" cy="111.1" r="2.1"/>
+<circle cx="833.3" cy="111.1" r="2.1"/>
+<circle cx="844.4" cy="111.1" r="2.1"/>
+<circle cx="855.6" cy="111.1" r="2.1"/>
+<circle cx="866.7" cy="111.1" r="2.1"/>
+<circle cx="877.8" cy="111.1" r="2.1"/>
+<circle cx="888.9" cy="111.1" r="2.1"/>
+<circle cx="155.6" cy="122.2" r="2.1"/>
+<circle cx="166.7" cy="122.2" r="2.1"/>
+<circle cx="177.8" cy="122.2" r="2.1"/>
+<circle cx="188.9" cy="122.2" r="2.1"/>
+<circle cx="200.0" cy="122.2" r="2.1"/>
+<circle cx="211.1" cy="122.2" r="2.1"/>
+<circle cx="222.2" cy="122.2" r="2.1"/>
+<circle cx="233.3" cy="122.2" r="2.1"/>
+<circle cx="244.4" cy="122.2" r="2.1"/>
+<circle cx="255.6" cy="122.2" r="2.1"/>
+<circle cx="266.7" cy="122.2" r="2.1"/>
+<circle cx="277.8" cy="122.2" r="2.1"/>
+<circle cx="288.9" cy="122.2" r="2.1"/>
+<circle cx="300.0" cy="122.2" r="2.1"/>
+<circle cx="311.1" cy="122.2" r="2.1"/>
+<circle cx="322.2" cy="122.2" r="2.1"/>
+<circle cx="333.3" cy="122.2" r="2.1"/>
+<circle cx="500.0" cy="122.2" r="2.1"/>
+<circle cx="511.1" cy="122.2" r="2.1"/>
+<circle cx="522.2" cy="122.2" r="2.1"/>
+<circle cx="533.3" cy="122.2" r="2.1"/>
+<circle cx="544.4" cy="122.2" r="2.1"/>
+<circle cx="555.6" cy="122.2" r="2.1"/>
+<circle cx="566.7" cy="122.2" r="2.1"/>
+<circle cx="577.8" cy="122.2" r="2.1"/>
+<circle cx="588.9" cy="122.2" r="2.1"/>
+<circle cx="600.0" cy="122.2" r="2.1"/>
+<circle cx="611.1" cy="122.2" r="2.1"/>
+<circle cx="622.2" cy="122.2" r="2.1"/>
+<circle cx="633.3" cy="122.2" r="2.1"/>
+<circle cx="644.4" cy="122.2" r="2.1"/>
+<circle cx="655.6" cy="122.2" r="2.1"/>
+<circle cx="666.7" cy="122.2" r="2.1"/>
+<circle cx="677.8" cy="122.2" r="2.1"/>
+<circle cx="688.9" cy="122.2" r="2.1"/>
+<circle cx="700.0" cy="122.2" r="2.1"/>
+<circle cx="711.1" cy="122.2" r="2.1"/>
+<circle cx="722.2" cy="122.2" r="2.1"/>
+<circle cx="733.3" cy="122.2" r="2.1"/>
+<circle cx="744.4" cy="122.2" r="2.1"/>
+<circle cx="755.6" cy="122.2" r="2.1"/>
+<circle cx="766.7" cy="122.2" r="2.1"/>
+<circle cx="777.8" cy="122.2" r="2.1"/>
+<circle cx="788.9" cy="122.2" r="2.1"/>
+<circle cx="800.0" cy="122.2" r="2.1"/>
+<circle cx="811.1" cy="122.2" r="2.1"/>
+<circle cx="822.2" cy="122.2" r="2.1"/>
+<circle cx="833.3" cy="122.2" r="2.1"/>
+<circle cx="844.4" cy="122.2" r="2.1"/>
+<circle cx="855.6" cy="122.2" r="2.1"/>
+<circle cx="866.7" cy="122.2" r="2.1"/>
+<circle cx="877.8" cy="122.2" r="2.1"/>
+<circle cx="155.6" cy="133.3" r="2.1"/>
+<circle cx="166.7" cy="133.3" r="2.1"/>
+<circle cx="177.8" cy="133.3" r="2.1"/>
+<circle cx="188.9" cy="133.3" r="2.1"/>
+<circle cx="200.0" cy="133.3" r="2.1"/>
+<circle cx="211.1" cy="133.3" r="2.1"/>
+<circle cx="222.2" cy="133.3" r="2.1"/>
+<circle cx="233.3" cy="133.3" r="2.1"/>
+<circle cx="244.4" cy="133.3" r="2.1"/>
+<circle cx="255.6" cy="133.3" r="2.1"/>
+<circle cx="266.7" cy="133.3" r="2.1"/>
+<circle cx="277.8" cy="133.3" r="2.1"/>
+<circle cx="288.9" cy="133.3" r="2.1"/>
+<circle cx="300.0" cy="133.3" r="2.1"/>
+<circle cx="477.8" cy="133.3" r="2.1"/>
+<circle cx="488.9" cy="133.3" r="2.1"/>
+<circle cx="500.0" cy="133.3" r="2.1"/>
+<circle cx="522.2" cy="133.3" r="2.1"/>
+<circle cx="533.3" cy="133.3" r="2.1"/>
+<circle cx="544.4" cy="133.3" r="2.1"/>
+<circle cx="555.6" cy="133.3" r="2.1"/>
+<circle cx="566.7" cy="133.3" r="2.1"/>
+<circle cx="577.8" cy="133.3" r="2.1"/>
+<circle cx="588.9" cy="133.3" r="2.1"/>
+<circle cx="600.0" cy="133.3" r="2.1"/>
+<circle cx="611.1" cy="133.3" r="2.1"/>
+<circle cx="622.2" cy="133.3" r="2.1"/>
+<circle cx="633.3" cy="133.3" r="2.1"/>
+<circle cx="644.4" cy="133.3" r="2.1"/>
+<circle cx="655.6" cy="133.3" r="2.1"/>
+<circle cx="666.7" cy="133.3" r="2.1"/>
+<circle cx="677.8" cy="133.3" r="2.1"/>
+<circle cx="688.9" cy="133.3" r="2.1"/>
+<circle cx="700.0" cy="133.3" r="2.1"/>
+<circle cx="711.1" cy="133.3" r="2.1"/>
+<circle cx="722.2" cy="133.3" r="2.1"/>
+<circle cx="733.3" cy="133.3" r="2.1"/>
+<circle cx="744.4" cy="133.3" r="2.1"/>
+<circle cx="755.6" cy="133.3" r="2.1"/>
+<circle cx="766.7" cy="133.3" r="2.1"/>
+<circle cx="777.8" cy="133.3" r="2.1"/>
+<circle cx="788.9" cy="133.3" r="2.1"/>
+<circle cx="800.0" cy="133.3" r="2.1"/>
+<circle cx="811.1" cy="133.3" r="2.1"/>
+<circle cx="822.2" cy="133.3" r="2.1"/>
+<circle cx="833.3" cy="133.3" r="2.1"/>
+<circle cx="844.4" cy="133.3" r="2.1"/>
+<circle cx="855.6" cy="133.3" r="2.1"/>
+<circle cx="888.9" cy="133.3" r="2.1"/>
+<circle cx="166.7" cy="144.4" r="2.1"/>
+<circle cx="177.8" cy="144.4" r="2.1"/>
+<circle cx="188.9" cy="144.4" r="2.1"/>
+<circle cx="200.0" cy="144.4" r="2.1"/>
+<circle cx="211.1" cy="144.4" r="2.1"/>
+<circle cx="222.2" cy="144.4" r="2.1"/>
+<circle cx="233.3" cy="144.4" r="2.1"/>
+<circle cx="244.4" cy="144.4" r="2.1"/>
+<circle cx="255.6" cy="144.4" r="2.1"/>
+<circle cx="266.7" cy="144.4" r="2.1"/>
+<circle cx="277.8" cy="144.4" r="2.1"/>
+<circle cx="288.9" cy="144.4" r="2.1"/>
+<circle cx="477.8" cy="144.4" r="2.1"/>
+<circle cx="488.9" cy="144.4" r="2.1"/>
+<circle cx="533.3" cy="144.4" r="2.1"/>
+<circle cx="544.4" cy="144.4" r="2.1"/>
+<circle cx="566.7" cy="144.4" r="2.1"/>
+<circle cx="577.8" cy="144.4" r="2.1"/>
+<circle cx="588.9" cy="144.4" r="2.1"/>
+<circle cx="600.0" cy="144.4" r="2.1"/>
+<circle cx="611.1" cy="144.4" r="2.1"/>
+<circle cx="622.2" cy="144.4" r="2.1"/>
+<circle cx="633.3" cy="144.4" r="2.1"/>
+<circle cx="644.4" cy="144.4" r="2.1"/>
+<circle cx="655.6" cy="144.4" r="2.1"/>
+<circle cx="666.7" cy="144.4" r="2.1"/>
+<circle cx="677.8" cy="144.4" r="2.1"/>
+<circle cx="688.9" cy="144.4" r="2.1"/>
+<circle cx="700.0" cy="144.4" r="2.1"/>
+<circle cx="711.1" cy="144.4" r="2.1"/>
+<circle cx="722.2" cy="144.4" r="2.1"/>
+<circle cx="733.3" cy="144.4" r="2.1"/>
+<circle cx="744.4" cy="144.4" r="2.1"/>
+<circle cx="755.6" cy="144.4" r="2.1"/>
+<circle cx="766.7" cy="144.4" r="2.1"/>
+<circle cx="777.8" cy="144.4" r="2.1"/>
+<circle cx="788.9" cy="144.4" r="2.1"/>
+<circle cx="800.0" cy="144.4" r="2.1"/>
+<circle cx="811.1" cy="144.4" r="2.1"/>
+<circle cx="822.2" cy="144.4" r="2.1"/>
+<circle cx="833.3" cy="144.4" r="2.1"/>
+<circle cx="844.4" cy="144.4" r="2.1"/>
+<circle cx="855.6" cy="144.4" r="2.1"/>
+<circle cx="877.8" cy="144.4" r="2.1"/>
+<circle cx="888.9" cy="144.4" r="2.1"/>
+<circle cx="177.8" cy="155.6" r="2.1"/>
+<circle cx="188.9" cy="155.6" r="2.1"/>
+<circle cx="200.0" cy="155.6" r="2.1"/>
+<circle cx="211.1" cy="155.6" r="2.1"/>
+<circle cx="222.2" cy="155.6" r="2.1"/>
+<circle cx="233.3" cy="155.6" r="2.1"/>
+<circle cx="244.4" cy="155.6" r="2.1"/>
+<circle cx="255.6" cy="155.6" r="2.1"/>
+<circle cx="266.7" cy="155.6" r="2.1"/>
+<circle cx="277.8" cy="155.6" r="2.1"/>
+<circle cx="477.8" cy="155.6" r="2.1"/>
+<circle cx="488.9" cy="155.6" r="2.1"/>
+<circle cx="500.0" cy="155.6" r="2.1"/>
+<circle cx="511.1" cy="155.6" r="2.1"/>
+<circle cx="522.2" cy="155.6" r="2.1"/>
+<circle cx="600.0" cy="155.6" r="2.1"/>
+<circle cx="611.1" cy="155.6" r="2.1"/>
+<circle cx="622.2" cy="155.6" r="2.1"/>
+<circle cx="633.3" cy="155.6" r="2.1"/>
+<circle cx="644.4" cy="155.6" r="2.1"/>
+<circle cx="655.6" cy="155.6" r="2.1"/>
+<circle cx="666.7" cy="155.6" r="2.1"/>
+<circle cx="677.8" cy="155.6" r="2.1"/>
+<circle cx="688.9" cy="155.6" r="2.1"/>
+<circle cx="700.0" cy="155.6" r="2.1"/>
+<circle cx="711.1" cy="155.6" r="2.1"/>
+<circle cx="722.2" cy="155.6" r="2.1"/>
+<circle cx="733.3" cy="155.6" r="2.1"/>
+<circle cx="744.4" cy="155.6" r="2.1"/>
+<circle cx="755.6" cy="155.6" r="2.1"/>
+<circle cx="766.7" cy="155.6" r="2.1"/>
+<circle cx="777.8" cy="155.6" r="2.1"/>
+<circle cx="788.9" cy="155.6" r="2.1"/>
+<circle cx="800.0" cy="155.6" r="2.1"/>
+<circle cx="811.1" cy="155.6" r="2.1"/>
+<circle cx="822.2" cy="155.6" r="2.1"/>
+<circle cx="833.3" cy="155.6" r="2.1"/>
+<circle cx="866.7" cy="155.6" r="2.1"/>
+<circle cx="177.8" cy="166.7" r="2.1"/>
+<circle cx="188.9" cy="166.7" r="2.1"/>
+<circle cx="200.0" cy="166.7" r="2.1"/>
+<circle cx="211.1" cy="166.7" r="2.1"/>
+<circle cx="222.2" cy="166.7" r="2.1"/>
+<circle cx="233.3" cy="166.7" r="2.1"/>
+<circle cx="244.4" cy="166.7" r="2.1"/>
+<circle cx="266.7" cy="166.7" r="2.1"/>
+<circle cx="477.8" cy="166.7" r="2.1"/>
+<circle cx="488.9" cy="166.7" r="2.1"/>
+<circle cx="500.0" cy="166.7" r="2.1"/>
+<circle cx="511.1" cy="166.7" r="2.1"/>
+<circle cx="522.2" cy="166.7" r="2.1"/>
+<circle cx="533.3" cy="166.7" r="2.1"/>
+<circle cx="544.4" cy="166.7" r="2.1"/>
+<circle cx="555.6" cy="166.7" r="2.1"/>
+<circle cx="566.7" cy="166.7" r="2.1"/>
+<circle cx="577.8" cy="166.7" r="2.1"/>
+<circle cx="588.9" cy="166.7" r="2.1"/>
+<circle cx="600.0" cy="166.7" r="2.1"/>
+<circle cx="611.1" cy="166.7" r="2.1"/>
+<circle cx="622.2" cy="166.7" r="2.1"/>
+<circle cx="633.3" cy="166.7" r="2.1"/>
+<circle cx="644.4" cy="166.7" r="2.1"/>
+<circle cx="655.6" cy="166.7" r="2.1"/>
+<circle cx="666.7" cy="166.7" r="2.1"/>
+<circle cx="677.8" cy="166.7" r="2.1"/>
+<circle cx="688.9" cy="166.7" r="2.1"/>
+<circle cx="700.0" cy="166.7" r="2.1"/>
+<circle cx="711.1" cy="166.7" r="2.1"/>
+<circle cx="722.2" cy="166.7" r="2.1"/>
+<circle cx="733.3" cy="166.7" r="2.1"/>
+<circle cx="744.4" cy="166.7" r="2.1"/>
+<circle cx="755.6" cy="166.7" r="2.1"/>
+<circle cx="766.7" cy="166.7" r="2.1"/>
+<circle cx="777.8" cy="166.7" r="2.1"/>
+<circle cx="788.9" cy="166.7" r="2.1"/>
+<circle cx="800.0" cy="166.7" r="2.1"/>
+<circle cx="811.1" cy="166.7" r="2.1"/>
+<circle cx="822.2" cy="166.7" r="2.1"/>
+<circle cx="833.3" cy="166.7" r="2.1"/>
+<circle cx="188.9" cy="177.8" r="2.1"/>
+<circle cx="200.0" cy="177.8" r="2.1"/>
+<circle cx="211.1" cy="177.8" r="2.1"/>
+<circle cx="222.2" cy="177.8" r="2.1"/>
+<circle cx="466.7" cy="177.8" r="2.1"/>
+<circle cx="477.8" cy="177.8" r="2.1"/>
+<circle cx="488.9" cy="177.8" r="2.1"/>
+<circle cx="500.0" cy="177.8" r="2.1"/>
+<circle cx="511.1" cy="177.8" r="2.1"/>
+<circle cx="522.2" cy="177.8" r="2.1"/>
+<circle cx="533.3" cy="177.8" r="2.1"/>
+<circle cx="544.4" cy="177.8" r="2.1"/>
+<circle cx="555.6" cy="177.8" r="2.1"/>
+<circle cx="566.7" cy="177.8" r="2.1"/>
+<circle cx="577.8" cy="177.8" r="2.1"/>
+<circle cx="588.9" cy="177.8" r="2.1"/>
+<circle cx="600.0" cy="177.8" r="2.1"/>
+<circle cx="611.1" cy="177.8" r="2.1"/>
+<circle cx="622.2" cy="177.8" r="2.1"/>
+<circle cx="633.3" cy="177.8" r="2.1"/>
+<circle cx="655.6" cy="177.8" r="2.1"/>
+<circle cx="666.7" cy="177.8" r="2.1"/>
+<circle cx="677.8" cy="177.8" r="2.1"/>
+<circle cx="688.9" cy="177.8" r="2.1"/>
+<circle cx="700.0" cy="177.8" r="2.1"/>
+<circle cx="711.1" cy="177.8" r="2.1"/>
+<circle cx="722.2" cy="177.8" r="2.1"/>
+<circle cx="733.3" cy="177.8" r="2.1"/>
+<circle cx="744.4" cy="177.8" r="2.1"/>
+<circle cx="755.6" cy="177.8" r="2.1"/>
+<circle cx="766.7" cy="177.8" r="2.1"/>
+<circle cx="777.8" cy="177.8" r="2.1"/>
+<circle cx="788.9" cy="177.8" r="2.1"/>
+<circle cx="800.0" cy="177.8" r="2.1"/>
+<circle cx="811.1" cy="177.8" r="2.1"/>
+<circle cx="822.2" cy="177.8" r="2.1"/>
+<circle cx="55.6" cy="188.9" r="2.1"/>
+<circle cx="211.1" cy="188.9" r="2.1"/>
+<circle cx="222.2" cy="188.9" r="2.1"/>
+<circle cx="255.6" cy="188.9" r="2.1"/>
+<circle cx="277.8" cy="188.9" r="2.1"/>
+<circle cx="288.9" cy="188.9" r="2.1"/>
+<circle cx="455.6" cy="188.9" r="2.1"/>
+<circle cx="466.7" cy="188.9" r="2.1"/>
+<circle cx="477.8" cy="188.9" r="2.1"/>
+<circle cx="488.9" cy="188.9" r="2.1"/>
+<circle cx="500.0" cy="188.9" r="2.1"/>
+<circle cx="511.1" cy="188.9" r="2.1"/>
+<circle cx="522.2" cy="188.9" r="2.1"/>
+<circle cx="533.3" cy="188.9" r="2.1"/>
+<circle cx="544.4" cy="188.9" r="2.1"/>
+<circle cx="555.6" cy="188.9" r="2.1"/>
+<circle cx="566.7" cy="188.9" r="2.1"/>
+<circle cx="577.8" cy="188.9" r="2.1"/>
+<circle cx="588.9" cy="188.9" r="2.1"/>
+<circle cx="600.0" cy="188.9" r="2.1"/>
+<circle cx="611.1" cy="188.9" r="2.1"/>
+<circle cx="622.2" cy="188.9" r="2.1"/>
+<circle cx="633.3" cy="188.9" r="2.1"/>
+<circle cx="644.4" cy="188.9" r="2.1"/>
+<circle cx="655.6" cy="188.9" r="2.1"/>
+<circle cx="700.0" cy="188.9" r="2.1"/>
+<circle cx="711.1" cy="188.9" r="2.1"/>
+<circle cx="722.2" cy="188.9" r="2.1"/>
+<circle cx="733.3" cy="188.9" r="2.1"/>
+<circle cx="744.4" cy="188.9" r="2.1"/>
+<circle cx="755.6" cy="188.9" r="2.1"/>
+<circle cx="766.7" cy="188.9" r="2.1"/>
+<circle cx="777.8" cy="188.9" r="2.1"/>
+<circle cx="788.9" cy="188.9" r="2.1"/>
+<circle cx="800.0" cy="188.9" r="2.1"/>
+<circle cx="833.3" cy="188.9" r="2.1"/>
+<circle cx="222.2" cy="200.0" r="2.1"/>
+<circle cx="233.3" cy="200.0" r="2.1"/>
+<circle cx="244.4" cy="200.0" r="2.1"/>
+<circle cx="300.0" cy="200.0" r="2.1"/>
+<circle cx="311.1" cy="200.0" r="2.1"/>
+<circle cx="455.6" cy="200.0" r="2.1"/>
+<circle cx="466.7" cy="200.0" r="2.1"/>
+<circle cx="477.8" cy="200.0" r="2.1"/>
+<circle cx="488.9" cy="200.0" r="2.1"/>
+<circle cx="500.0" cy="200.0" r="2.1"/>
+<circle cx="511.1" cy="200.0" r="2.1"/>
+<circle cx="522.2" cy="200.0" r="2.1"/>
+<circle cx="533.3" cy="200.0" r="2.1"/>
+<circle cx="544.4" cy="200.0" r="2.1"/>
+<circle cx="555.6" cy="200.0" r="2.1"/>
+<circle cx="566.7" cy="200.0" r="2.1"/>
+<circle cx="577.8" cy="200.0" r="2.1"/>
+<circle cx="588.9" cy="200.0" r="2.1"/>
+<circle cx="600.0" cy="200.0" r="2.1"/>
+<circle cx="622.2" cy="200.0" r="2.1"/>
+<circle cx="633.3" cy="200.0" r="2.1"/>
+<circle cx="644.4" cy="200.0" r="2.1"/>
+<circle cx="655.6" cy="200.0" r="2.1"/>
+<circle cx="711.1" cy="200.0" r="2.1"/>
+<circle cx="722.2" cy="200.0" r="2.1"/>
+<circle cx="766.7" cy="200.0" r="2.1"/>
+<circle cx="777.8" cy="200.0" r="2.1"/>
+<circle cx="788.9" cy="200.0" r="2.1"/>
+<circle cx="833.3" cy="200.0" r="2.1"/>
+<circle cx="244.4" cy="211.1" r="2.1"/>
+<circle cx="255.6" cy="211.1" r="2.1"/>
+<circle cx="266.7" cy="211.1" r="2.1"/>
+<circle cx="455.6" cy="211.1" r="2.1"/>
+<circle cx="466.7" cy="211.1" r="2.1"/>
+<circle cx="477.8" cy="211.1" r="2.1"/>
+<circle cx="488.9" cy="211.1" r="2.1"/>
+<circle cx="500.0" cy="211.1" r="2.1"/>
+<circle cx="511.1" cy="211.1" r="2.1"/>
+<circle cx="522.2" cy="211.1" r="2.1"/>
+<circle cx="533.3" cy="211.1" r="2.1"/>
+<circle cx="544.4" cy="211.1" r="2.1"/>
+<circle cx="555.6" cy="211.1" r="2.1"/>
+<circle cx="566.7" cy="211.1" r="2.1"/>
+<circle cx="577.8" cy="211.1" r="2.1"/>
+<circle cx="588.9" cy="211.1" r="2.1"/>
+<circle cx="600.0" cy="211.1" r="2.1"/>
+<circle cx="611.1" cy="211.1" r="2.1"/>
+<circle cx="622.2" cy="211.1" r="2.1"/>
+<circle cx="633.3" cy="211.1" r="2.1"/>
+<circle cx="711.1" cy="211.1" r="2.1"/>
+<circle cx="722.2" cy="211.1" r="2.1"/>
+<circle cx="777.8" cy="211.1" r="2.1"/>
+<circle cx="788.9" cy="211.1" r="2.1"/>
+<circle cx="800.0" cy="211.1" r="2.1"/>
+<circle cx="833.3" cy="211.1" r="2.1"/>
+<circle cx="266.7" cy="222.2" r="2.1"/>
+<circle cx="277.8" cy="222.2" r="2.1"/>
+<circle cx="288.9" cy="222.2" r="2.1"/>
+<circle cx="300.0" cy="222.2" r="2.1"/>
+<circle cx="311.1" cy="222.2" r="2.1"/>
+<circle cx="322.2" cy="222.2" r="2.1"/>
+<circle cx="466.7" cy="222.2" r="2.1"/>
+<circle cx="477.8" cy="222.2" r="2.1"/>
+<circle cx="488.9" cy="222.2" r="2.1"/>
+<circle cx="500.0" cy="222.2" r="2.1"/>
+<circle cx="511.1" cy="222.2" r="2.1"/>
+<circle cx="522.2" cy="222.2" r="2.1"/>
+<circle cx="533.3" cy="222.2" r="2.1"/>
+<circle cx="544.4" cy="222.2" r="2.1"/>
+<circle cx="555.6" cy="222.2" r="2.1"/>
+<circle cx="566.7" cy="222.2" r="2.1"/>
+<circle cx="577.8" cy="222.2" r="2.1"/>
+<circle cx="588.9" cy="222.2" r="2.1"/>
+<circle cx="600.0" cy="222.2" r="2.1"/>
+<circle cx="611.1" cy="222.2" r="2.1"/>
+<circle cx="622.2" cy="222.2" r="2.1"/>
+<circle cx="633.3" cy="222.2" r="2.1"/>
+<circle cx="711.1" cy="222.2" r="2.1"/>
+<circle cx="722.2" cy="222.2" r="2.1"/>
+<circle cx="788.9" cy="222.2" r="2.1"/>
+<circle cx="288.9" cy="233.3" r="2.1"/>
+<circle cx="300.0" cy="233.3" r="2.1"/>
+<circle cx="311.1" cy="233.3" r="2.1"/>
+<circle cx="322.2" cy="233.3" r="2.1"/>
+<circle cx="333.3" cy="233.3" r="2.1"/>
+<circle cx="344.4" cy="233.3" r="2.1"/>
+<circle cx="477.8" cy="233.3" r="2.1"/>
+<circle cx="488.9" cy="233.3" r="2.1"/>
+<circle cx="500.0" cy="233.3" r="2.1"/>
+<circle cx="522.2" cy="233.3" r="2.1"/>
+<circle cx="533.3" cy="233.3" r="2.1"/>
+<circle cx="544.4" cy="233.3" r="2.1"/>
+<circle cx="555.6" cy="233.3" r="2.1"/>
+<circle cx="566.7" cy="233.3" r="2.1"/>
+<circle cx="577.8" cy="233.3" r="2.1"/>
+<circle cx="588.9" cy="233.3" r="2.1"/>
+<circle cx="600.0" cy="233.3" r="2.1"/>
+<circle cx="611.1" cy="233.3" r="2.1"/>
+<circle cx="622.2" cy="233.3" r="2.1"/>
+<circle cx="633.3" cy="233.3" r="2.1"/>
+<circle cx="722.2" cy="233.3" r="2.1"/>
+<circle cx="766.7" cy="233.3" r="2.1"/>
+<circle cx="777.8" cy="233.3" r="2.1"/>
+<circle cx="822.2" cy="233.3" r="2.1"/>
+<circle cx="288.9" cy="244.4" r="2.1"/>
+<circle cx="300.0" cy="244.4" r="2.1"/>
+<circle cx="311.1" cy="244.4" r="2.1"/>
+<circle cx="322.2" cy="244.4" r="2.1"/>
+<circle cx="333.3" cy="244.4" r="2.1"/>
+<circle cx="344.4" cy="244.4" r="2.1"/>
+<circle cx="355.6" cy="244.4" r="2.1"/>
+<circle cx="533.3" cy="244.4" r="2.1"/>
+<circle cx="544.4" cy="244.4" r="2.1"/>
+<circle cx="555.6" cy="244.4" r="2.1"/>
+<circle cx="566.7" cy="244.4" r="2.1"/>
+<circle cx="577.8" cy="244.4" r="2.1"/>
+<circle cx="588.9" cy="244.4" r="2.1"/>
+<circle cx="600.0" cy="244.4" r="2.1"/>
+<circle cx="611.1" cy="244.4" r="2.1"/>
+<circle cx="622.2" cy="244.4" r="2.1"/>
+<circle cx="777.8" cy="244.4" r="2.1"/>
+<circle cx="788.9" cy="244.4" r="2.1"/>
+<circle cx="811.1" cy="244.4" r="2.1"/>
+<circle cx="822.2" cy="244.4" r="2.1"/>
+<circle cx="833.3" cy="244.4" r="2.1"/>
+<circle cx="855.6" cy="244.4" r="2.1"/>
+<circle cx="277.8" cy="255.6" r="2.1"/>
+<circle cx="288.9" cy="255.6" r="2.1"/>
+<circle cx="300.0" cy="255.6" r="2.1"/>
+<circle cx="311.1" cy="255.6" r="2.1"/>
+<circle cx="322.2" cy="255.6" r="2.1"/>
+<circle cx="333.3" cy="255.6" r="2.1"/>
+<circle cx="344.4" cy="255.6" r="2.1"/>
+<circle cx="355.6" cy="255.6" r="2.1"/>
+<circle cx="366.7" cy="255.6" r="2.1"/>
+<circle cx="377.8" cy="255.6" r="2.1"/>
+<circle cx="388.9" cy="255.6" r="2.1"/>
+<circle cx="533.3" cy="255.6" r="2.1"/>
+<circle cx="544.4" cy="255.6" r="2.1"/>
+<circle cx="555.6" cy="255.6" r="2.1"/>
+<circle cx="566.7" cy="255.6" r="2.1"/>
+<circle cx="577.8" cy="255.6" r="2.1"/>
+<circle cx="588.9" cy="255.6" r="2.1"/>
+<circle cx="600.0" cy="255.6" r="2.1"/>
+<circle cx="611.1" cy="255.6" r="2.1"/>
+<circle cx="777.8" cy="255.6" r="2.1"/>
+<circle cx="788.9" cy="255.6" r="2.1"/>
+<circle cx="811.1" cy="255.6" r="2.1"/>
+<circle cx="822.2" cy="255.6" r="2.1"/>
+<circle cx="833.3" cy="255.6" r="2.1"/>
+<circle cx="855.6" cy="255.6" r="2.1"/>
+<circle cx="866.7" cy="255.6" r="2.1"/>
+<circle cx="877.8" cy="255.6" r="2.1"/>
+<circle cx="888.9" cy="255.6" r="2.1"/>
+<circle cx="277.8" cy="266.7" r="2.1"/>
+<circle cx="288.9" cy="266.7" r="2.1"/>
+<circle cx="300.0" cy="266.7" r="2.1"/>
+<circle cx="311.1" cy="266.7" r="2.1"/>
+<circle cx="322.2" cy="266.7" r="2.1"/>
+<circle cx="333.3" cy="266.7" r="2.1"/>
+<circle cx="344.4" cy="266.7" r="2.1"/>
+<circle cx="355.6" cy="266.7" r="2.1"/>
+<circle cx="366.7" cy="266.7" r="2.1"/>
+<circle cx="377.8" cy="266.7" r="2.1"/>
+<circle cx="388.9" cy="266.7" r="2.1"/>
+<circle cx="400.0" cy="266.7" r="2.1"/>
+<circle cx="533.3" cy="266.7" r="2.1"/>
+<circle cx="544.4" cy="266.7" r="2.1"/>
+<circle cx="555.6" cy="266.7" r="2.1"/>
+<circle cx="566.7" cy="266.7" r="2.1"/>
+<circle cx="577.8" cy="266.7" r="2.1"/>
+<circle cx="588.9" cy="266.7" r="2.1"/>
+<circle cx="600.0" cy="266.7" r="2.1"/>
+<circle cx="800.0" cy="266.7" r="2.1"/>
+<circle cx="811.1" cy="266.7" r="2.1"/>
+<circle cx="888.9" cy="266.7" r="2.1"/>
+<circle cx="900.0" cy="266.7" r="2.1"/>
+<circle cx="911.1" cy="266.7" r="2.1"/>
+<circle cx="933.3" cy="266.7" r="2.1"/>
+<circle cx="288.9" cy="277.8" r="2.1"/>
+<circle cx="300.0" cy="277.8" r="2.1"/>
+<circle cx="311.1" cy="277.8" r="2.1"/>
+<circle cx="322.2" cy="277.8" r="2.1"/>
+<circle cx="333.3" cy="277.8" r="2.1"/>
+<circle cx="344.4" cy="277.8" r="2.1"/>
+<circle cx="355.6" cy="277.8" r="2.1"/>
+<circle cx="366.7" cy="277.8" r="2.1"/>
+<circle cx="377.8" cy="277.8" r="2.1"/>
+<circle cx="388.9" cy="277.8" r="2.1"/>
+<circle cx="544.4" cy="277.8" r="2.1"/>
+<circle cx="555.6" cy="277.8" r="2.1"/>
+<circle cx="566.7" cy="277.8" r="2.1"/>
+<circle cx="577.8" cy="277.8" r="2.1"/>
+<circle cx="588.9" cy="277.8" r="2.1"/>
+<circle cx="600.0" cy="277.8" r="2.1"/>
+<circle cx="611.1" cy="277.8" r="2.1"/>
+<circle cx="833.3" cy="277.8" r="2.1"/>
+<circle cx="844.4" cy="277.8" r="2.1"/>
+<circle cx="911.1" cy="277.8" r="2.1"/>
+<circle cx="288.9" cy="288.9" r="2.1"/>
+<circle cx="300.0" cy="288.9" r="2.1"/>
+<circle cx="311.1" cy="288.9" r="2.1"/>
+<circle cx="322.2" cy="288.9" r="2.1"/>
+<circle cx="333.3" cy="288.9" r="2.1"/>
+<circle cx="344.4" cy="288.9" r="2.1"/>
+<circle cx="355.6" cy="288.9" r="2.1"/>
+<circle cx="366.7" cy="288.9" r="2.1"/>
+<circle cx="377.8" cy="288.9" r="2.1"/>
+<circle cx="388.9" cy="288.9" r="2.1"/>
+<circle cx="533.3" cy="288.9" r="2.1"/>
+<circle cx="544.4" cy="288.9" r="2.1"/>
+<circle cx="555.6" cy="288.9" r="2.1"/>
+<circle cx="566.7" cy="288.9" r="2.1"/>
+<circle cx="577.8" cy="288.9" r="2.1"/>
+<circle cx="588.9" cy="288.9" r="2.1"/>
+<circle cx="600.0" cy="288.9" r="2.1"/>
+<circle cx="611.1" cy="288.9" r="2.1"/>
+<circle cx="633.3" cy="288.9" r="2.1"/>
+<circle cx="855.6" cy="288.9" r="2.1"/>
+<circle cx="866.7" cy="288.9" r="2.1"/>
+<circle cx="900.0" cy="288.9" r="2.1"/>
+<circle cx="311.1" cy="300.0" r="2.1"/>
+<circle cx="322.2" cy="300.0" r="2.1"/>
+<circle cx="333.3" cy="300.0" r="2.1"/>
+<circle cx="344.4" cy="300.0" r="2.1"/>
+<circle cx="355.6" cy="300.0" r="2.1"/>
+<circle cx="366.7" cy="300.0" r="2.1"/>
+<circle cx="377.8" cy="300.0" r="2.1"/>
+<circle cx="388.9" cy="300.0" r="2.1"/>
+<circle cx="533.3" cy="300.0" r="2.1"/>
+<circle cx="544.4" cy="300.0" r="2.1"/>
+<circle cx="555.6" cy="300.0" r="2.1"/>
+<circle cx="566.7" cy="300.0" r="2.1"/>
+<circle cx="577.8" cy="300.0" r="2.1"/>
+<circle cx="588.9" cy="300.0" r="2.1"/>
+<circle cx="600.0" cy="300.0" r="2.1"/>
+<circle cx="622.2" cy="300.0" r="2.1"/>
+<circle cx="633.3" cy="300.0" r="2.1"/>
+<circle cx="844.4" cy="300.0" r="2.1"/>
+<circle cx="855.6" cy="300.0" r="2.1"/>
+<circle cx="866.7" cy="300.0" r="2.1"/>
+<circle cx="877.8" cy="300.0" r="2.1"/>
+<circle cx="888.9" cy="300.0" r="2.1"/>
+<circle cx="900.0" cy="300.0" r="2.1"/>
+<circle cx="311.1" cy="311.1" r="2.1"/>
+<circle cx="322.2" cy="311.1" r="2.1"/>
+<circle cx="333.3" cy="311.1" r="2.1"/>
+<circle cx="344.4" cy="311.1" r="2.1"/>
+<circle cx="355.6" cy="311.1" r="2.1"/>
+<circle cx="366.7" cy="311.1" r="2.1"/>
+<circle cx="377.8" cy="311.1" r="2.1"/>
+<circle cx="544.4" cy="311.1" r="2.1"/>
+<circle cx="555.6" cy="311.1" r="2.1"/>
+<circle cx="566.7" cy="311.1" r="2.1"/>
+<circle cx="577.8" cy="311.1" r="2.1"/>
+<circle cx="588.9" cy="311.1" r="2.1"/>
+<circle cx="622.2" cy="311.1" r="2.1"/>
+<circle cx="822.2" cy="311.1" r="2.1"/>
+<circle cx="833.3" cy="311.1" r="2.1"/>
+<circle cx="844.4" cy="311.1" r="2.1"/>
+<circle cx="855.6" cy="311.1" r="2.1"/>
+<circle cx="866.7" cy="311.1" r="2.1"/>
+<circle cx="877.8" cy="311.1" r="2.1"/>
+<circle cx="888.9" cy="311.1" r="2.1"/>
+<circle cx="900.0" cy="311.1" r="2.1"/>
+<circle cx="911.1" cy="311.1" r="2.1"/>
+<circle cx="311.1" cy="322.2" r="2.1"/>
+<circle cx="322.2" cy="322.2" r="2.1"/>
+<circle cx="333.3" cy="322.2" r="2.1"/>
+<circle cx="344.4" cy="322.2" r="2.1"/>
+<circle cx="355.6" cy="322.2" r="2.1"/>
+<circle cx="544.4" cy="322.2" r="2.1"/>
+<circle cx="555.6" cy="322.2" r="2.1"/>
+<circle cx="566.7" cy="322.2" r="2.1"/>
+<circle cx="577.8" cy="322.2" r="2.1"/>
+<circle cx="588.9" cy="322.2" r="2.1"/>
+<circle cx="822.2" cy="322.2" r="2.1"/>
+<circle cx="833.3" cy="322.2" r="2.1"/>
+<circle cx="844.4" cy="322.2" r="2.1"/>
+<circle cx="855.6" cy="322.2" r="2.1"/>
+<circle cx="866.7" cy="322.2" r="2.1"/>
+<circle cx="877.8" cy="322.2" r="2.1"/>
+<circle cx="888.9" cy="322.2" r="2.1"/>
+<circle cx="900.0" cy="322.2" r="2.1"/>
+<circle cx="911.1" cy="322.2" r="2.1"/>
+<circle cx="922.2" cy="322.2" r="2.1"/>
+<circle cx="300.0" cy="333.3" r="2.1"/>
+<circle cx="311.1" cy="333.3" r="2.1"/>
+<circle cx="322.2" cy="333.3" r="2.1"/>
+<circle cx="333.3" cy="333.3" r="2.1"/>
+<circle cx="344.4" cy="333.3" r="2.1"/>
+<circle cx="355.6" cy="333.3" r="2.1"/>
+<circle cx="555.6" cy="333.3" r="2.1"/>
+<circle cx="566.7" cy="333.3" r="2.1"/>
+<circle cx="577.8" cy="333.3" r="2.1"/>
+<circle cx="822.2" cy="333.3" r="2.1"/>
+<circle cx="833.3" cy="333.3" r="2.1"/>
+<circle cx="844.4" cy="333.3" r="2.1"/>
+<circle cx="855.6" cy="333.3" r="2.1"/>
+<circle cx="866.7" cy="333.3" r="2.1"/>
+<circle cx="877.8" cy="333.3" r="2.1"/>
+<circle cx="888.9" cy="333.3" r="2.1"/>
+<circle cx="900.0" cy="333.3" r="2.1"/>
+<circle cx="911.1" cy="333.3" r="2.1"/>
+<circle cx="922.2" cy="333.3" r="2.1"/>
+<circle cx="300.0" cy="344.4" r="2.1"/>
+<circle cx="311.1" cy="344.4" r="2.1"/>
+<circle cx="322.2" cy="344.4" r="2.1"/>
+<circle cx="333.3" cy="344.4" r="2.1"/>
+<circle cx="344.4" cy="344.4" r="2.1"/>
+<circle cx="555.6" cy="344.4" r="2.1"/>
+<circle cx="822.2" cy="344.4" r="2.1"/>
+<circle cx="877.8" cy="344.4" r="2.1"/>
+<circle cx="888.9" cy="344.4" r="2.1"/>
+<circle cx="900.0" cy="344.4" r="2.1"/>
+<circle cx="911.1" cy="344.4" r="2.1"/>
+<circle cx="977.8" cy="344.4" r="2.1"/>
+<circle cx="300.0" cy="355.6" r="2.1"/>
+<circle cx="311.1" cy="355.6" r="2.1"/>
+<circle cx="322.2" cy="355.6" r="2.1"/>
+<circle cx="333.3" cy="355.6" r="2.1"/>
+<circle cx="888.9" cy="355.6" r="2.1"/>
+<circle cx="900.0" cy="355.6" r="2.1"/>
+<circle cx="988.9" cy="355.6" r="2.1"/>
+<circle cx="300.0" cy="366.7" r="2.1"/>
+<circle cx="311.1" cy="366.7" r="2.1"/>
+<circle cx="322.2" cy="366.7" r="2.1"/>
+<circle cx="911.1" cy="366.7" r="2.1"/>
+<circle cx="977.8" cy="366.7" r="2.1"/>
+<circle cx="288.9" cy="377.8" r="2.1"/>
+<circle cx="300.0" cy="377.8" r="2.1"/>
+<circle cx="311.1" cy="377.8" r="2.1"/>
+<circle cx="966.7" cy="377.8" r="2.1"/>
+<circle cx="288.9" cy="388.9" r="2.1"/>
+<circle cx="300.0" cy="388.9" r="2.1"/>
+<circle cx="300.0" cy="400.0" r="2.1"/>
+<circle cx="311.1" cy="400.0" r="2.1"/>
+</g>
+<circle cx="586.8" cy="166.6" r="4" fill="#ff5a36"/>
+<circle cx="586.8" cy="166.6" r="9" fill="none" stroke="#ff5a36" stroke-width="1.2" opacity=".45"/>
+</svg></div>
+      <p class="mapcap"><i></i>Egypt. The pin is where all of this was built.</p>
+    </div>
+
+    <div class="matrix reveal">
+      <div><b>Offensive tooling</b><span>Nmap, Burp Suite, Metasploit, OpenVAS</span></div>
+      <div><b>Network analysis</b><span>Wireshark, packet capture and triage</span></div>
+      <div><b>Dependency security</b><span>OSV advisories, semver ranges, lockfiles</span></div>
+      <div><b>Detection and ML</b><span>Phishing classification, QLoRA fine-tuning</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLKIT ============ -->
+<style>
+.tk-grid{display:none}
+@media(max-width:760px){
+  .tk-grid{display:block;margin-top:22px}
+  .tk-lead{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:20px}
+  .tk-lead b{font-weight:800}
+  .tk-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px}
+  .tk-item{display:flex;flex-direction:column;align-items:center;gap:9px}
+  .tk-item .chip{width:54px;height:54px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,0,0,.07)}
+  .tk-item .chip svg{width:22px;height:22px;fill:var(--ink)}
+  .tk-item .chip b{font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:-.02em}
+  .tk-item small{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center;line-height:1.25}
+}
+</style>
+<section class="sec sec--line" id="toolkit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Toolkit 04</p>
+      <h2>My toolkit, <span class="grey">and where it runs.</span></h2>
+    </div>
+    <div class="orbit-wrap reveal">
+      <div class="orbit orbit--2" aria-hidden="true"></div>
+      <div class="orbit" aria-hidden="true">
+        <span class="orb" style="--a:0deg"><span class="chip"><span class="spin-back"><b>NM</b></span></span></span>
+        <span class="orb" style="--a:30deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:33px;height:33px"><path d="m2.95 0c-1.62 0-2.95 1.32-2.95 2.95v18.1c0 1.63 1.32 2.95 2.95 2.95h18.1c1.62 0 2.95-1.32 2.95-2.95v-18.1c-.00024-1.63-1.32-2.95-2.95-2.95zm0 1.09h18.1c1.04 0 1.85.818 1.85 1.86v14h-5.27c-.335-.796-2.57-6.47.283-10.9a.516.517 0 0 0-.443-.794c-5.24.0827-8.2 3.19-9.74 6.21-1.35 2.64-1.63 4.91-1.69 5.53h-4.95v-14c0-1.04.817-1.86 1.85-1.86zm13.6 5.24c-2.62 5.24.248 11.4.248 11.4a.516.517 0 0 0 .469.301h5.62v3.05c0 1.04-.817 1.86-1.85 1.86h-18.1c-1.04 0-1.85-.818-1.85-1.86v-3.05h5.39a.516.517 0 0 0 .514-.477s.226-2.8 1.66-5.62c1.34-2.62 3.67-5.17 7.91-5.57z"/></svg></span></span></span>
+        <span class="orb" style="--a:60deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M0 0v24h24V0Zm11.063 3.357h1.874v2.756L10.41 9.2h2.527v3.748h4.579l-4.578 5.592v2.104h-1.876v-2.758l2.528-3.086h-2.527V11.05h-4.58l4.58-5.592Z"/></svg></span></span></span>
+        <span class="orb" style="--a:90deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:25px;height:25px"><path d="M11.353 0h1.368q4.19.218 8.144 1.616.217.077.216.309-.015 4.033-.002 12.102 0 .81-.093 1.173c-.217.845-.76 1.635-1.326 2.325q-.318.388-1.024 1.046-2.955 2.75-6.01 5.094-.183.14-.516.335h-.17q-.627-.42-.945-.673-3.992-3.184-5.442-4.459-1.348-1.185-2.169-2.611c-.369-.64-.466-1.287-.465-2.099q.01-6.048.002-12.218c0-.183.09-.264.261-.325Q7.145.227 11.352 0ZM7.474 7.864q0-.094.069-.031l2.797 2.516a.374.372 21.2 0 1 .122.276l-.006 4.333a.182.182 0 0 0 .183.184l2.524-.018a.11.11 89.8 0 0 .108-.11q-.007-2.201.01-4.461.002-.173.146-.29 1.397-1.145 2.946-2.393.068-.055.068.032v10.881q0 .092.063.024.794-.865 1.628-1.838.71-.83.984-1.87.26-.989.262-1.997.007-4.754.009-9.768a.136.136 0 0 0-.137-.136q-1.15.004-2.424 0c-.287-.002-.441-.022-.619.149Q14.16 5.317 11.982 7.4a.046.046 0 0 1-.062 0Q9.782 5.437 7.769 3.525c-.234-.222-.515-.381-.843-.373q-1.09.026-2.33.005-.184-.004-.184.18-.003 4.54.005 9.032.002.536.036 1.027c.076 1.093.2 2.126.803 3.021.574.852 1.329 1.656 2.126 2.405q.023.022.054.026.04.006.04-.034z"/></svg></span></span></span>
+        <span class="orb" style="--a:120deg"><span class="chip"><span class="spin-back"><b>OV</b></span></span></span>
+        <span class="orb" style="--a:150deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:23px;height:23px"><path d="M12.778 5.943s-1.97-.13-5.327.92c-3.42 1.07-5.36 2.587-5.36 2.587s5.098-2.847 10.852-3.008zm7.351 3.095l.257-.017s-1.468-1.78-4.278-2.648c1.58.642 2.954 1.493 4.021 2.665zm.42.74c.039-.068.166.217.263.337.004.024.01.039-.045.027-.005-.025-.013-.032-.013-.032s-.135-.08-.177-.137c-.041-.057-.049-.157-.028-.195zm3.448 8.479s.312-3.578-5.31-4.403a18.277 18.277 0 0 0-2.524-.187c-4.506.06-4.67-5.197-1.275-5.462 1.407-.116 3.087.643 4.73 1.408-.007.204.002.385.136.552.134.168.648.35.813.445.164.094.691.43 1.014.85.07-.131.654-.512.654-.512s-.14.003-.465-.119c-.326-.122-.713-.49-.722-.511-.01-.022-.015-.055.06-.07.059-.049-.072-.207-.13-.265-.058-.058-.445-.716-.454-.73-.009-.016-.012-.031-.04-.05-.085-.027-.46.04-.46.04s-.575-.283-.774-.893c.003.107-.099.224 0 .469-.3-.127-.558-.344-.762-.88-.12.305 0 .499 0 .499s-.707-.198-.82-.85c-.124.293 0 .469 0 .469s-1.153-.602-3.069-.61c-1.283-.118-1.55-2.374-1.43-2.754 0 0-1.85-.975-5.493-1.406-3.642-.43-6.628-.065-6.628-.065s6.45-.31 11.617 1.783c.176.785.704 2.094.989 2.723-.815.563-1.733 1.092-1.876 2.97-.143 1.878 1.472 3.53 3.474 3.58 1.9.102 3.214.116 4.806.942 1.52.84 2.766 3.4 2.89 5.703.132-1.709-.509-5.383-3.5-6.498 4.181.732 4.549 3.832 4.549 3.832zM12.68 5.663l-.15-.485s-2.484-.441-5.822-.204C3.37 5.211 0 6.38 0 6.38s6.896-1.735 12.68-.717Z"/></svg></span></span></span>
+        <span class="orb" style="--a:180deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></svg></span></span></span>
+        <span class="orb" style="--a:210deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.038,4.9l-7.577-4.498C13.009,0.134,12.505,0,12,0c-0.505,0-1.009,0.134-1.462,0.403L2.961,4.9 C2.057,5.437,1.5,6.429,1.5,7.503v8.995c0,1.073,0.557,2.066,1.462,2.603l7.577,4.497C10.991,23.866,11.495,24,12,24 c0.505,0,1.009-0.134,1.461-0.402l7.577-4.497c0.904-0.537,1.462-1.529,1.462-2.603V7.503C22.5,6.429,21.943,5.437,21.038,4.9z M15.17,18.946l0.013,0.646c0.001,0.078-0.05,0.167-0.111,0.198l-0.383,0.22c-0.061,0.031-0.111-0.007-0.112-0.085L14.57,19.29 c-0.328,0.136-0.66,0.169-0.872,0.084c-0.04-0.016-0.057-0.075-0.041-0.142l0.139-0.584c0.011-0.046,0.036-0.092,0.069-0.121 c0.012-0.011,0.024-0.02,0.036-0.026c0.022-0.011,0.043-0.014,0.062-0.006c0.229,0.077,0.521,0.041,0.802-0.101 c0.357-0.181,0.596-0.545,0.592-0.907c-0.003-0.328-0.181-0.465-0.613-0.468c-0.55,0.001-1.064-0.107-1.072-0.917 c-0.007-0.667,0.34-1.361,0.889-1.8l-0.007-0.652c-0.001-0.08,0.048-0.168,0.111-0.2l0.37-0.236 c0.061-0.031,0.111,0.007,0.112,0.087l0.006,0.653c0.273-0.109,0.511-0.138,0.726-0.088c0.047,0.012,0.067,0.076,0.048,0.151 l-0.144,0.578c-0.011,0.044-0.036,0.088-0.065,0.116c-0.012,0.012-0.025,0.021-0.038,0.028c-0.019,0.01-0.038,0.013-0.057,0.009 c-0.098-0.022-0.332-0.073-0.699,0.113c-0.385,0.195-0.52,0.53-0.517,0.778c0.003,0.297,0.155,0.387,0.681,0.396 c0.7,0.012,1.003,0.318,1.01,1.023C16.105,17.747,15.736,18.491,15.17,18.946z M19.143,17.859c0,0.06-0.008,0.116-0.058,0.145 l-1.916,1.164c-0.05,0.029-0.09,0.004-0.09-0.056v-0.494c0-0.06,0.037-0.093,0.087-0.122l1.887-1.129 c0.05-0.029,0.09-0.004,0.09,0.056V17.859z M20.459,6.797l-7.168,4.427c-0.894,0.523-1.553,1.109-1.553,2.187v8.833 c0,0.645,0.26,1.063,0.66,1.184c-0.131,0.023-0.264,0.039-0.398,0.039c-0.42,0-0.833-0.114-1.197-0.33L3.226,18.64 c-0.741-0.44-1.201-1.261-1.201-2.142V7.503c0-0.881,0.46-1.702,1.201-2.142l7.577-4.498c0.363-0.216,0.777-0.33,1.197-0.33 c0.419,0,0.833,0.114,1.197,0.33l7.577,4.498c0.624,0.371,1.046,1.013,1.164,1.732C21.686,6.557,21.12,6.411,20.459,6.797z"/></svg></span></span></span>
+        <span class="orb" style="--a:240deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg></span></span></span>
+        <span class="orb" style="--a:270deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/></svg></span></span></span>
+        <span class="orb" style="--a:300deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:32px;height:32px"><path d="M.5 10.1a.505.505 0 00-.197.048.497.497 0 00-.25.68l1.138 2.475c.179.38.38.592.721.592.342 0 .542-.22.72-.592l1.003-2.186a.144.144 0 01.144-.092.16.16 0 01.157.16v2.118a.535.535 0 101.066 0v-1.73a.531.531 0 01.566-.552.52.52 0 01.541.551v1.73a.531.531 0 00.53.593.539.539 0 00.535-.592v-1.73a.531.531 0 01.564-.552.52.52 0 01.543.551v1.73a.531.531 0 00.528.593.535.535 0 00.535-.592v-1.969a1.234 1.234 0 00-1.283-1.23 1.647 1.647 0 00-1.14.486 1.26 1.26 0 00-1.095-.483 1.807 1.807 0 00-1.074.483 1.287 1.287 0 00-.961-.483 1.177 1.177 0 00-1.158.786l-.729 1.716-.933-2.203.011-.004A.505.505 0 00.5 10.1zm18.43.06a.27.27 0 00-.266.274h.002v3.142a.27.27 0 10.535 0v-1.222c0-1.037.571-1.56 1.27-1.643a.266.266 0 00.238-.274.258.258 0 00-.266-.269 1.465 1.465 0 00-1.242.88v-.614a.266.266 0 00-.271-.274zm-6.735.008a.273.273 0 00-.25.217l-.912 2.627-.902-2.62a.28.28 0 00-.274-.22.266.266 0 00-.27.258.493.493 0 00.034.144l1.09 3.037.02-.007a.319.319 0 00.298.242.3.3 0 00.293-.242l.903-2.583.896 2.583a.3.3 0 00.293.242h.018a.319.319 0 00.293-.242l1.097-3.038a.512.512 0 00.033-.144.258.258 0 00-.265-.25.262.262 0 00-.258.209l-.918 2.63-.904-2.626a.285.285 0 00-.278-.217h-.025a.273.273 0 00-.012 0zm10.168.008a1.75 1.75 0 00-1.691 1.851 1.765 1.765 0 001.76 1.858l-.008.013a1.784 1.784 0 001.33-.539.228.228 0 00.082-.17.228.228 0 00-.379-.168 1.435 1.435 0 01-1.018.415 1.237 1.237 0 01-1.24-1.207h2.555a.247.247 0 00.246-.247c0-.945-.593-1.806-1.637-1.806zm-5.744.002a1.571 1.571 0 00-.158.006 2.384 2.384 0 00-1.078.205.22.22 0 00-.143.222.24.24 0 00.235.229.266.266 0 00.095-.024 1.822 1.822 0 01.834-.162c.691 0 1.07.334 1.07.979v.125a3.796 3.796 0 00-1.103-.15c-.892 0-1.52.4-1.52 1.16l-.003-.004c0 .736.671 1.117 1.34 1.117a1.575 1.575 0 001.298-.62v.343a.247.247 0 00.254.25.254.254 0 00.258-.262v-1.983a1.416 1.416 0 00-.379-1.046 1.571 1.571 0 00-1-.385zm5.719.43c.714 0 1.085.565 1.139 1.214h-2.278a1.222 1.222 0 011.139-1.215zm-5.885 1.382a3.75 3.75 0 011.057.153V12.49c0 .57-.539.973-1.2.973-.485 0-.904-.261-.904-.713 0-.467.375-.76 1.047-.76Z"/></svg></span></span></span>
+        <span class="orb" style="--a:330deg"><span class="chip"><span class="spin-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg></span></span></span>
+      </div>
+      <div class="orbit-center">
+        <b>12 tools. One Linux box.</b>
+        <span>Nmap, Wireshark, Burp Suite, Metasploit, Kali, OpenVAS, Python, Bash, Linux, Git, VMware, Docker.</span>
+      </div>
+    </div>
+    <div class="tk-grid reveal" data-d="1">
+      <p class="tk-lead"><b>12 tools.</b> One Linux box.</p>
+      <div class="tk-cells">
+        <div class="tk-item"><span class="chip"><b>NM</b></span><small>Nmap</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:33px;height:33px"><path d="m2.95 0c-1.62 0-2.95 1.32-2.95 2.95v18.1c0 1.63 1.32 2.95 2.95 2.95h18.1c1.62 0 2.95-1.32 2.95-2.95v-18.1c-.00024-1.63-1.32-2.95-2.95-2.95zm0 1.09h18.1c1.04 0 1.85.818 1.85 1.86v14h-5.27c-.335-.796-2.57-6.47.283-10.9a.516.517 0 0 0-.443-.794c-5.24.0827-8.2 3.19-9.74 6.21-1.35 2.64-1.63 4.91-1.69 5.53h-4.95v-14c0-1.04.817-1.86 1.85-1.86zm13.6 5.24c-2.62 5.24.248 11.4.248 11.4a.516.517 0 0 0 .469.301h5.62v3.05c0 1.04-.817 1.86-1.85 1.86h-18.1c-1.04 0-1.85-.818-1.85-1.86v-3.05h5.39a.516.517 0 0 0 .514-.477s.226-2.8 1.66-5.62c1.34-2.62 3.67-5.17 7.91-5.57z"/></svg></span><small>Wireshark</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M0 0v24h24V0Zm11.063 3.357h1.874v2.756L10.41 9.2h2.527v3.748h4.579l-4.578 5.592v2.104h-1.876v-2.758l2.528-3.086h-2.527V11.05h-4.58l4.58-5.592Z"/></svg></span><small>Burp Suite</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:25px;height:25px"><path d="M11.353 0h1.368q4.19.218 8.144 1.616.217.077.216.309-.015 4.033-.002 12.102 0 .81-.093 1.173c-.217.845-.76 1.635-1.326 2.325q-.318.388-1.024 1.046-2.955 2.75-6.01 5.094-.183.14-.516.335h-.17q-.627-.42-.945-.673-3.992-3.184-5.442-4.459-1.348-1.185-2.169-2.611c-.369-.64-.466-1.287-.465-2.099q.01-6.048.002-12.218c0-.183.09-.264.261-.325Q7.145.227 11.352 0ZM7.474 7.864q0-.094.069-.031l2.797 2.516a.374.372 21.2 0 1 .122.276l-.006 4.333a.182.182 0 0 0 .183.184l2.524-.018a.11.11 89.8 0 0 .108-.11q-.007-2.201.01-4.461.002-.173.146-.29 1.397-1.145 2.946-2.393.068-.055.068.032v10.881q0 .092.063.024.794-.865 1.628-1.838.71-.83.984-1.87.26-.989.262-1.997.007-4.754.009-9.768a.136.136 0 0 0-.137-.136q-1.15.004-2.424 0c-.287-.002-.441-.022-.619.149Q14.16 5.317 11.982 7.4a.046.046 0 0 1-.062 0Q9.782 5.437 7.769 3.525c-.234-.222-.515-.381-.843-.373q-1.09.026-2.33.005-.184-.004-.184.18-.003 4.54.005 9.032.002.536.036 1.027c.076 1.093.2 2.126.803 3.021.574.852 1.329 1.656 2.126 2.405q.023.022.054.026.04.006.04-.034z"/></svg></span><small>Metasploit</small></div>
+        <div class="tk-item"><span class="chip"><b>OV</b></span><small>OpenVAS</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:23px;height:23px"><path d="M12.778 5.943s-1.97-.13-5.327.92c-3.42 1.07-5.36 2.587-5.36 2.587s5.098-2.847 10.852-3.008zm7.351 3.095l.257-.017s-1.468-1.78-4.278-2.648c1.58.642 2.954 1.493 4.021 2.665zm.42.74c.039-.068.166.217.263.337.004.024.01.039-.045.027-.005-.025-.013-.032-.013-.032s-.135-.08-.177-.137c-.041-.057-.049-.157-.028-.195zm3.448 8.479s.312-3.578-5.31-4.403a18.277 18.277 0 0 0-2.524-.187c-4.506.06-4.67-5.197-1.275-5.462 1.407-.116 3.087.643 4.73 1.408-.007.204.002.385.136.552.134.168.648.35.813.445.164.094.691.43 1.014.85.07-.131.654-.512.654-.512s-.14.003-.465-.119c-.326-.122-.713-.49-.722-.511-.01-.022-.015-.055.06-.07.059-.049-.072-.207-.13-.265-.058-.058-.445-.716-.454-.73-.009-.016-.012-.031-.04-.05-.085-.027-.46.04-.46.04s-.575-.283-.774-.893c.003.107-.099.224 0 .469-.3-.127-.558-.344-.762-.88-.12.305 0 .499 0 .499s-.707-.198-.82-.85c-.124.293 0 .469 0 .469s-1.153-.602-3.069-.61c-1.283-.118-1.55-2.374-1.43-2.754 0 0-1.85-.975-5.493-1.406-3.642-.43-6.628-.065-6.628-.065s6.45-.31 11.617 1.783c.176.785.704 2.094.989 2.723-.815.563-1.733 1.092-1.876 2.97-.143 1.878 1.472 3.53 3.474 3.58 1.9.102 3.214.116 4.806.942 1.52.84 2.766 3.4 2.89 5.703.132-1.709-.509-5.383-3.5-6.498 4.181.732 4.549 3.832 4.549 3.832zM12.68 5.663l-.15-.485s-2.484-.441-5.822-.204C3.37 5.211 0 6.38 0 6.38s6.896-1.735 12.68-.717Z"/></svg></span><small>Kali</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></svg></span><small>Python</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.038,4.9l-7.577-4.498C13.009,0.134,12.505,0,12,0c-0.505,0-1.009,0.134-1.462,0.403L2.961,4.9 C2.057,5.437,1.5,6.429,1.5,7.503v8.995c0,1.073,0.557,2.066,1.462,2.603l7.577,4.497C10.991,23.866,11.495,24,12,24 c0.505,0,1.009-0.134,1.461-0.402l7.577-4.497c0.904-0.537,1.462-1.529,1.462-2.603V7.503C22.5,6.429,21.943,5.437,21.038,4.9z M15.17,18.946l0.013,0.646c0.001,0.078-0.05,0.167-0.111,0.198l-0.383,0.22c-0.061,0.031-0.111-0.007-0.112-0.085L14.57,19.29 c-0.328,0.136-0.66,0.169-0.872,0.084c-0.04-0.016-0.057-0.075-0.041-0.142l0.139-0.584c0.011-0.046,0.036-0.092,0.069-0.121 c0.012-0.011,0.024-0.02,0.036-0.026c0.022-0.011,0.043-0.014,0.062-0.006c0.229,0.077,0.521,0.041,0.802-0.101 c0.357-0.181,0.596-0.545,0.592-0.907c-0.003-0.328-0.181-0.465-0.613-0.468c-0.55,0.001-1.064-0.107-1.072-0.917 c-0.007-0.667,0.34-1.361,0.889-1.8l-0.007-0.652c-0.001-0.08,0.048-0.168,0.111-0.2l0.37-0.236 c0.061-0.031,0.111,0.007,0.112,0.087l0.006,0.653c0.273-0.109,0.511-0.138,0.726-0.088c0.047,0.012,0.067,0.076,0.048,0.151 l-0.144,0.578c-0.011,0.044-0.036,0.088-0.065,0.116c-0.012,0.012-0.025,0.021-0.038,0.028c-0.019,0.01-0.038,0.013-0.057,0.009 c-0.098-0.022-0.332-0.073-0.699,0.113c-0.385,0.195-0.52,0.53-0.517,0.778c0.003,0.297,0.155,0.387,0.681,0.396 c0.7,0.012,1.003,0.318,1.01,1.023C16.105,17.747,15.736,18.491,15.17,18.946z M19.143,17.859c0,0.06-0.008,0.116-0.058,0.145 l-1.916,1.164c-0.05,0.029-0.09,0.004-0.09-0.056v-0.494c0-0.06,0.037-0.093,0.087-0.122l1.887-1.129 c0.05-0.029,0.09-0.004,0.09,0.056V17.859z M20.459,6.797l-7.168,4.427c-0.894,0.523-1.553,1.109-1.553,2.187v8.833 c0,0.645,0.26,1.063,0.66,1.184c-0.131,0.023-0.264,0.039-0.398,0.039c-0.42,0-0.833-0.114-1.197-0.33L3.226,18.64 c-0.741-0.44-1.201-1.261-1.201-2.142V7.503c0-0.881,0.46-1.702,1.201-2.142l7.577-4.498c0.363-0.216,0.777-0.33,1.197-0.33 c0.419,0,0.833,0.114,1.197,0.33l7.577,4.498c0.624,0.371,1.046,1.013,1.164,1.732C21.686,6.557,21.12,6.411,20.459,6.797z"/></svg></span><small>Bash</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg></span><small>Linux</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:28px;height:28px"><path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/></svg></span><small>Git</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:32px;height:32px"><path d="M.5 10.1a.505.505 0 00-.197.048.497.497 0 00-.25.68l1.138 2.475c.179.38.38.592.721.592.342 0 .542-.22.72-.592l1.003-2.186a.144.144 0 01.144-.092.16.16 0 01.157.16v2.118a.535.535 0 101.066 0v-1.73a.531.531 0 01.566-.552.52.52 0 01.541.551v1.73a.531.531 0 00.53.593.539.539 0 00.535-.592v-1.73a.531.531 0 01.564-.552.52.52 0 01.543.551v1.73a.531.531 0 00.528.593.535.535 0 00.535-.592v-1.969a1.234 1.234 0 00-1.283-1.23 1.647 1.647 0 00-1.14.486 1.26 1.26 0 00-1.095-.483 1.807 1.807 0 00-1.074.483 1.287 1.287 0 00-.961-.483 1.177 1.177 0 00-1.158.786l-.729 1.716-.933-2.203.011-.004A.505.505 0 00.5 10.1zm18.43.06a.27.27 0 00-.266.274h.002v3.142a.27.27 0 10.535 0v-1.222c0-1.037.571-1.56 1.27-1.643a.266.266 0 00.238-.274.258.258 0 00-.266-.269 1.465 1.465 0 00-1.242.88v-.614a.266.266 0 00-.271-.274zm-6.735.008a.273.273 0 00-.25.217l-.912 2.627-.902-2.62a.28.28 0 00-.274-.22.266.266 0 00-.27.258.493.493 0 00.034.144l1.09 3.037.02-.007a.319.319 0 00.298.242.3.3 0 00.293-.242l.903-2.583.896 2.583a.3.3 0 00.293.242h.018a.319.319 0 00.293-.242l1.097-3.038a.512.512 0 00.033-.144.258.258 0 00-.265-.25.262.262 0 00-.258.209l-.918 2.63-.904-2.626a.285.285 0 00-.278-.217h-.025a.273.273 0 00-.012 0zm10.168.008a1.75 1.75 0 00-1.691 1.851 1.765 1.765 0 001.76 1.858l-.008.013a1.784 1.784 0 001.33-.539.228.228 0 00.082-.17.228.228 0 00-.379-.168 1.435 1.435 0 01-1.018.415 1.237 1.237 0 01-1.24-1.207h2.555a.247.247 0 00.246-.247c0-.945-.593-1.806-1.637-1.806zm-5.744.002a1.571 1.571 0 00-.158.006 2.384 2.384 0 00-1.078.205.22.22 0 00-.143.222.24.24 0 00.235.229.266.266 0 00.095-.024 1.822 1.822 0 01.834-.162c.691 0 1.07.334 1.07.979v.125a3.796 3.796 0 00-1.103-.15c-.892 0-1.52.4-1.52 1.16l-.003-.004c0 .736.671 1.117 1.34 1.117a1.575 1.575 0 001.298-.62v.343a.247.247 0 00.254.25.254.254 0 00.258-.262v-1.983a1.416 1.416 0 00-.379-1.046 1.571 1.571 0 00-1-.385zm5.719.43c.714 0 1.085.565 1.139 1.214h-2.278a1.222 1.222 0 011.139-1.215zm-5.885 1.382a3.75 3.75 0 011.057.153V12.49c0 .57-.539.973-1.2.973-.485 0-.904-.261-.904-.713 0-.467.375-.76 1.047-.76Z"/></svg></span><small>VMware</small></div>
+        <div class="tk-item"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg></span><small>Docker</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section class="sec sec--line" id="experience">
+  <style>
+  .tl{position:relative;margin-top:38px;max-width:940px}
+  .tl:before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:1px;background:var(--line)}
+  .tl-row{position:relative;display:grid;grid-template-columns:44px 1fr auto;gap:20px;align-items:start;padding:16px 0 18px}
+  .tl-logo{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;
+    font-size:12px;font-weight:800;letter-spacing:.02em;z-index:1;box-shadow:0 8px 18px rgba(0,0,0,.05)}
+  .tl-logo.ink{background:#111;color:#fff;border-color:#111}
+  .tl-t{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+  .tl-t em{font-style:normal;font-weight:500;color:var(--mute);font-size:13px;margin-left:8px}
+  .tl-s{font-size:13.5px;line-height:1.55;color:var(--mute);margin-top:5px;max-width:62ch}
+  .tl-tag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);
+    border-radius:999px;padding:6px 11px;white-space:nowrap;margin-top:3px}
+  .tl-tag--ink{color:#111;border-color:#111}
+  .exp-legend{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .exp-legend>div{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .exp-legend b{display:block;margin-top:8px;font-size:15px;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:600}
+  @media(max-width:760px){
+    .tl-row{grid-template-columns:36px 1fr;gap:14px}
+    .tl-logo{width:36px;height:36px;border-radius:10px;font-size:11px}
+    .tl:before{left:17px}
+    .tl-tag{grid-column:2;margin-top:8px;justify-self:start}
+    .exp-legend{grid-template-columns:1fr 1fr}
+  }
+  </style>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Experience 05</p>
+      <h2>Where I study, <span class="grey">and what came out of it.</span></h2>
+    </div>
+
+    <div class="tl">
+      <div class="tl-row reveal" data-d="1">
+        <div class="tl-logo ink">DU</div>
+        <div>
+          <div class="tl-t">Delta University for Science and Technology <em>Gamasa, Egypt</em></div>
+          <div class="tl-s">Faculty of Artificial Intelligence. BSc Cybersecurity, expected 2027. Graduation project: VulnForge, an LLM-assisted vulnerability scanner (SEC415).</div>
+        </div>
+        <span class="tl-tag tl-tag--ink">Expected 2027</span>
+      </div>
+
+      <div class="tl-row reveal" data-d="2">
+        <div class="tl-logo">VF</div>
+        <div>
+          <div class="tl-t">VulnForge <em>TypeScript monorepo</em></div>
+          <div class="tl-s">OSV.dev dependency scanning with a fine-tuned Qwen2.5-Coder that classifies C/C++ functions. CLI, terminal UI and a local dashboard, MIT licensed.</div>
+        </div>
+        <span class="tl-tag">Shipped</span>
+      </div>
+
+      <div class="tl-row reveal" data-d="3">
+        <div class="tl-logo">PG</div>
+        <div>
+          <div class="tl-t">Phish-Guard <em>Chrome extension</em></div>
+          <div class="tl-s">Scores the email you just opened, names the red flags behind the score, and falls back to heuristics when the model is unreachable.</div>
+        </div>
+        <span class="tl-tag">Shipped</span>
+      </div>
+
+      <div class="tl-row reveal" data-d="4">
+        <div class="tl-logo">DS</div>
+        <div>
+          <div class="tl-t">DepScan <em>TypeScript</em></div>
+          <div class="tl-s">The earlier deterministic scanner: manifest parsing, OSV.dev matching and CVSS scoring. Superseded by VulnForge and kept as a real-world scan target.</div>
+        </div>
+        <span class="tl-tag">Superseded</span>
+      </div>
+    </div>
+
+    <div class="exp-legend reveal" data-d="5">
+      <div>Public tools<b>Three</b></div>
+      <div>Tools on the bench<b>Twelve</b></div>
+      <div>Focus<b>Dependency and email security</b></div>
+      <div>Currently<b>Open to internships</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="sec sec--line cta" id="contact">
+  <div class="wrap">
+    <div class="face reveal"><img src="hero-cutout-head.png" alt="Saif Abozaid" width="420" height="420" /></div>
+    <p class="eyebrow reveal">Contact 06</p>
+    <h2 class="reveal" data-d="1" style="margin-top:14px">Have something to secure?<br /><span class="grey">Let's make it real.</span></h2>
+    <div class="cta-btns reveal" data-d="2">
+      <a class="pill pill--dark" href="mailto:Professor777766@gmail.com">Email me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="pill pill--light" href="Saif-Abozaid-CV.pdf" download>Download CV</a>
+    </div>
+    <p class="cta-note reveal" data-d="3">Email is the fastest way to reach me.<br />For an internship, a project or a second pair of eyes on a scan.</p>
+    <div class="links reveal" data-d="4">
+      <a href="mailto:Professor777766@gmail.com">Email</a>
+      <a href="https://github.com/seif2222" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/saif-mohammed-205197425" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="Saif-Abozaid-CV.pdf" download>CV</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="who"><b>SAIF ABOZAID</b>Cybersecurity student, Delta University for Science and Technology. Egypt.</div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <span class="h">Sections</span>
+          <a href="#about">About</a><a href="#work">Work</a><a href="#proof">Proof</a><a href="#toolkit">Toolkit</a><a href="#experience">Experience</a>
+        </div>
+        <div class="foot-col">
+          <span class="h">Elsewhere</span>
+          <a href="https://github.com/seif2222" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/in/saif-mohammed-205197425" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:Professor777766@gmail.com">Email</a>
+        </div>
+        <div class="foot-col">
+          <span class="h">Files</span>
+          <a href="Saif-Abozaid-CV.pdf" download>CV (PDF)</a>
+          <a href="https://github.com/seif2222/VulnForge" target="_blank" rel="noopener">VulnForge</a>
+          <a href="https://github.com/seif2222/DepScan" target="_blank" rel="noopener">DepScan</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bar"><span>© 2026 Saif Abozaid</span><span>Built by hand, no template</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var doc=document, body=doc.body;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- fit the wordmark to the page margins ---------- */
+  var natCache=0;
+  function measureNat(){
+    if(natCache) return natCache;
+    var m=doc.createElement('span');
+    m.setAttribute('aria-hidden','true');
+    m.style.cssText='position:absolute;top:-9999px;left:-9999px;visibility:hidden;white-space:nowrap;'+
+      'font-family:var(--display);font-weight:900;font-size:100px;letter-spacing:-.05em;line-height:.8';
+    m.textContent='PORTFOLIO.';
+    doc.body.appendChild(m);
+    natCache=m.getBoundingClientRect().width||0;
+    doc.body.removeChild(m);
+    return natCache;
+  }
+  var word=doc.getElementById('heroWord');
+  function fitWord(){
+    if(!word) return;
+    var pad=0, hc=doc.querySelector('.hero-copy'), nv=doc.querySelector('.nav');
+    if(hc){ var cs=getComputedStyle(hc); pad=Math.max(parseFloat(cs.paddingLeft)||0, parseFloat(cs.marginLeft)||0); }
+    if(nv){ pad=Math.max(pad, parseFloat(getComputedStyle(nv).paddingLeft)||0); }
+    var avail=doc.documentElement.clientWidth - pad*2;
+    var wi=word.querySelector('.wi');
+    if(!wi) return;
+    word.style.fontSize='100px';
+    var nat=measureNat()||wi.getBoundingClientRect().width||1;
+    var size=100*avail/nat;
+    word.style.fontSize=size.toFixed(2)+'px';
+    var got=wi.getBoundingClientRect().width;
+    if(got>avail+0.5&&got>0){
+      size=size*(avail/got);
+      word.style.fontSize=size.toFixed(2)+'px';
+    }
+  }
+  fitWord();
+  window.addEventListener('resize',fitWord);
+  window.addEventListener('load',fitWord);
+  if(doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function(){ natCache=0; fitWord(); });
+  if(doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone',function(){ natCache=0; fitWord(); });
+  [120,350,800,1500,2600,4000].forEach(function(t){ setTimeout(fitWord,t); });
+
+  /* ---------- letter roll ---------- */
+  var letters=[].slice.call(doc.querySelectorAll('.ltr')).filter(function(l){return !l.classList.contains('ltr--dot');});
+  var pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/*+';
+  function rollLetter(l,delay){
+    var roll=l.querySelector('.roll'), alt=roll&&roll.children[1];
+    if(!alt) return;
+    var steps=reduce?0:3, i=0;
+    function step(){
+      alt.textContent=pool[Math.floor(Math.random()*pool.length)];
+      if(i%2===0){ l.classList.add('alt'); } else { l.classList.remove('alt'); }
+      i++;
+      if(i<steps*2){ setTimeout(step, 70+i*12); }
+      else { l.classList.remove('alt'); }
+    }
+    setTimeout(step, delay);
+  }
+  function rollAll(){ letters.forEach(function(l,i){ rollLetter(l, i*55); }); }
+  setTimeout(rollAll, 260);
+
+  /* ---------- reveals ---------- */
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{rootMargin:'0px 0px -8% 0px', threshold:.12});
+  [].slice.call(doc.querySelectorAll('.reveal, .proof')).forEach(function(el){ io.observe(el); });
+
+  /* ---------- counters ---------- */
+  function count(el){
+    var target=parseFloat(el.getAttribute('data-count'))||0;
+    var dec=parseInt(el.getAttribute('data-dec')||'0',10);
+    if(reduce){ el.textContent=target.toFixed(dec); return; }
+    var start=performance.now(), dur=1400;
+    function tick(now){
+      var t=Math.min(1,(now-start)/dur);
+      var e=1-Math.pow(1-t,3);
+      el.textContent=(target*e).toFixed(dec);
+      if(t<1) requestAnimationFrame(tick); else el.textContent=target.toFixed(dec);
+    }
+    requestAnimationFrame(tick);
+  }
+  var cio=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ count(e.target); cio.unobserve(e.target); } });
+  },{threshold:.6});
+  [].slice.call(doc.querySelectorAll('[data-count]')).forEach(function(el){ cio.observe(el); });
+
+  /* ---------- card tilt ---------- */
+  if(!reduce){
+    [].slice.call(doc.querySelectorAll('.tilt')).forEach(function(card){
+      card.addEventListener('mousemove',function(ev){
+        var r=card.getBoundingClientRect();
+        var px=(ev.clientX-r.left)/r.width-.5, py=(ev.clientY-r.top)/r.height-.5;
+        card.classList.add('tilting');
+        card.style.transform='perspective(900px) rotateY('+(px*7).toFixed(2)+'deg) rotateX('+(-py*7).toFixed(2)+'deg) translateY(-3px)';
+      });
+      card.addEventListener('mouseleave',function(){
+        card.classList.remove('tilting');
+        card.style.transform='';
+      });
+    });
+  }
+
+  /* ---------- mode switch ---------- */
+  var modeBtns=[].slice.call(doc.querySelectorAll('[data-mode-btn]'));
+  function setMode(m){
+    body.setAttribute('data-mode',m);
+    modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-mode-btn')===m)); });
+    rollAll();
+    try{ localStorage.setItem('saif-mode',m); }catch(e){}
+  }
+  modeBtns.forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-mode-btn')); }); });
+  try{ var saved=localStorage.getItem('saif-mode'); if(saved==='cyber'||saved==='portfolio'){ setMode(saved); } }catch(e){}
+  setMode(body.getAttribute('data-mode')||'portfolio');
+
+  /* ---------- menu ---------- */
+  var menuBtn=doc.getElementById('menuBtn'), sheet=doc.getElementById('sheet');
+  if(menuBtn&&sheet){
+    menuBtn.addEventListener('click',function(){
+      var open=sheet.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded',String(open));
+    });
+    [].slice.call(sheet.querySelectorAll('a')).forEach(function(a){
+      a.addEventListener('click',function(){ sheet.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); });
+    });
+  }
+
+  /* ---------- scroll motion ---------- */
+  var photo=doc.getElementById('heroPhoto'), hero=doc.getElementById('hero');
+  var ticking=false;
+  function onScroll(){
+    if(ticking||reduce) return;
+    ticking=true;
+    requestAnimationFrame(function(){
+      var y=window.scrollY||0;
+      var h=hero?hero.offsetHeight:800;
+      if(y<h*1.2){
+        if(photo) photo.style.transform='translateX(-50%) translateY('+(y*0.10).toFixed(1)+'px)';
+        if(word) word.style.transform='translateY('+(y*-0.05).toFixed(1)+'px)';
+      }
+      ticking=false;
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+
+  /* ---------- active section ---------- */
+  var links=[].slice.call(doc.querySelectorAll('.pills a'));
+  var map={};
+  links.forEach(function(a){ var id=a.getAttribute('href').slice(1); var s=doc.getElementById(id); if(s) map[id]=a; });
+  var sio=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(l){ l.classList.remove('is-active'); });
+        var a=map[e.target.id]; if(a) a.classList.add('is-active');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  Object.keys(map).forEach(function(id){ sio.observe(doc.getElementById(id)); });
+})();
+</script>
+</body>
+</html>
