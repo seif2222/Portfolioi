@@ -139,6 +139,11 @@ I'm always interested in cybersecurity projects, research collaborations, and in
 - 💻 **GitHub:** [https://github.com/seif2222](https://github.com/seif2222)
 - 💼 **LinkedIn:** [https://www.linkedin.com/in/saif-abozaid](https://www.linkedin.com/in/saif-abozaid)
 - 📧 **Email:** [Professor777766@gmail.com](mailto\:Professor777766@gmail.com)
+  <p align="center">
+  <img src="assets/saif-portrait.png"
+       alt="Saif Abozaid"
+       width="280" />
+</p>
 
 ---
 
